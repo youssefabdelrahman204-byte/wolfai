@@ -8,8 +8,10 @@ function start(){
  sec.innerHTML='<div class="box" style="border-color:#7c3aed"><h3>🔬 الأبحاث</h3>'+
  '<div id="researchList">بيحمل...</div>'+
  '<div id="researchAdmin" style="display:none"><input id="rTitle" placeholder="اسم البحث">'+
- '<input id="rLink" placeholder="لينك البحث"><input id="rPrice" type="number" placeholder="السعر، صفر لو مجاني">'+
- '<button id="rAdd" style="background:#7c3aed">➕ ضيف البحث</button></div></div>';
+ '<input id="rPrice" type="number" placeholder="السعر، صفر لو مجاني">'+
+ '<p>اختار ملف PDF البحث من موبايلك، مهما كان حجمه:</p>'+
+ '<input id="rPdf" type="file" accept="application/pdf">'+
+ '<button id="rAdd" style="background:#7c3aed">➕ ارفع البحث</button></div></div>';
  document.getElementById('secBooks').after(sec);
  var old=window.showSec;
  window.showSec=function(s){
@@ -21,10 +23,25 @@ function start(){
  b.onclick=function(){showSec('research')};
  setInterval(function(){document.getElementById('researchAdmin').style.display=window.admin?'block':'none'},1000);
  document.getElementById('rAdd').onclick=async function(){
-  if(!rTitle.value.trim()||!rLink.value.trim())return alert('اكتب الاسم واللينك');
-  await db.collection('books').add({t:rTitle.value,l:rLink.value,c:'',price:+rPrice.value||0,
-   grade:grade,subject:subject,type:'research',time:Date.now()});
-  rTitle.value=rLink.value=rPrice.value='';alert('البحث اتضاف ✅')};
+  var btn=this,file=rPdf.files[0];
+  if(!rTitle.value.trim())return alert('اكتب اسم البحث');
+  if(!file)return alert('اختار ملف PDF البحث');
+  btn.disabled=true;
+  try{
+   btn.textContent='بيقرا الملف...';
+   var data=await new Promise(function(r){var f=new FileReader();
+    f.onload=function(){r(f.result)};f.readAsDataURL(file)});
+   var size=500000,total=Math.ceil(data.length/size);
+   var ref=await db.collection('books').add({t:rTitle.value,l:'',c:'',
+    price:+rPrice.value||0,grade:grade,subject:subject,type:'research',
+    chunks:total,time:Date.now()});
+   for(var i=0;i<total;i++){
+    btn.textContent='بيرفع حتة '+(i+1)+' من '+total+'، استنى وما تقفلش';
+    await db.collection('chunks').add({book:ref.id,i:i,d:data.substring(i*size,(i+1)*size)})}
+   rTitle.value=rPrice.value=rPdf.value='';
+   alert('البحث اترفع وظهر لكل الناس ✅');
+  }catch(e){alert('حصلت مشكلة: '+e.message)}
+  btn.disabled=false;btn.textContent='➕ ارفع البحث'};
  db.collection('books').where('type','==','research').onSnapshot(function(s){
   var list=document.getElementById('researchList');list.innerHTML=s.empty?'مفيش أبحاث لسه هنا':'';
   s.forEach(function(d){var r=d.data();
@@ -33,7 +50,15 @@ function start(){
    div.innerHTML='<b>🔬 '+r.t+'</b><br>'+(r.price?r.price+' جنيه':'مجاني');
    var btn=document.createElement('button');
    if(!r.price||window.admin||(window.myBooks||[]).includes(d.id)){
-    btn.textContent='افتح البحث';btn.onclick=function(){window.open(r.l,'_blank')}}
+    btn.textContent='افتح البحث';
+    btn.onclick=async function(){
+     if(r.chunks){btn.textContent='بيجمع البحث، استنى...';
+      var cs=await db.collection('chunks').where('book','==',d.id).get(),parts=[];
+      cs.forEach(function(x){parts.push(x.data())});
+      parts.sort(function(x,y){return x.i-y.i});
+      var blob=await(await fetch(parts.map(function(p){return p.d}).join(''))).blob();
+      window.open(URL.createObjectURL(blob),'_blank');btn.textContent='افتح البحث'}
+     else window.open(r.l,'_blank')}}
    else{btn.textContent='🛒 اشتري بـ '+r.price+' جنيه';btn.style.background='#16a34a';
     btn.onclick=function(){buyBook({id:d.id,t:r.t,price:r.price})}}
    div.appendChild(btn);list.appendChild(div)})});
