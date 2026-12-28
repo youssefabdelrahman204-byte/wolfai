@@ -22,7 +22,7 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 .qbox label{display:block;padding:8px}
 #liveFrame{width:100%;height:500px;border:0;display:none;background:#000}
 .support{position:fixed;bottom:18px;left:18px;background:#25d366;color:#fff;padding:15px 22px;border-radius:40px;text-decoration:none;font-weight:bold}
-#loginPage{display:none;position:fixed;inset:0;background:#eef2f7;z-index:50;padding:16px}
+#loginPage{display:block;position:fixed;inset:0;background:#eef2f7;z-index:50;padding:16px;overflow-y:auto}
 .loginCard{background:#fff;border-radius:24px;padding:24px;max-width:500px;margin:20px auto;text-align:center}
 </style></head><body>
 <div class="top"><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
@@ -31,7 +31,6 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="grades"></div>
 <h3 id="subjectTitle"></h3><div class="subjects" id="subjects"></div>
 <p id="count">بيحمل...</p></div>
-<button id="loginBtn" onclick="loginPage.style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn" style="display:none;background:#fff;color:red">تسجيل الخروج</button>
 <div class="box" id="sensorBox" style="border-color:#f59e0b">
 <h3>👀 جهاز الاستشعار</h3>
@@ -71,14 +70,15 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 </main>
 <a class="support" href="https://wa.me/201044031068?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D9%85%D9%86%20%D9%85%D9%86%D8%B5%D8%A9%20Wolf%20Books%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%A3%D9%84%20%D8%B9%D9%86%20%D8%AD%D8%A7%D8%AC%D8%A9" target="_blank">💬 الدعم</a>
 <div id="loginPage"><div class="loginCard">
-<h2>أهلا تاني! جاهز للمذاكرة؟</h2>
+<img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
+<h2>🐺 Wolf Books</h2>
+<p>سجل دخولك عشان تدخل المنصة</p>
 <div style="display:flex;gap:8px"><button id="tabLogin">تسجيل الدخول</button>
 <button id="tabSignup" style="background:#e2e8f0;color:#000">إنشاء حساب</button></div>
 <input id="name" placeholder="👤 اسمك" style="display:none">
 <input id="phone" placeholder="📱 رقم الهاتف">
 <input id="pass" type="password" placeholder="🔒 كلمة السر">
 <button id="doLogin">تسجيل الدخول</button>
-<button onclick="loginPage.style.display='none'" style="background:#fff;color:#1464d2">الدخول كزائر</button>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -108,11 +108,11 @@ secExams.style.display=s=='exams'?'block':'none';
 secLive.style.display=s=='live'?'block':'none';
 fBooks.className=s=='books'?'on':'';fExams.className=s=='exams'?'on':'';
 fLive.className=s=='live'?'on':''}
-function myPhone(){return user?user.email.split('@')[0]:'زائر'}
+function myPhone(){return user?user.email.split('@')[0]:''}
 function ping(t){fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{method:'POST',body:t,headers:{Title:'Wolf Books',Priority:'high'}}).catch(()=>{})}
-var sid='guest-'+Math.random().toString(36).slice(2)+Date.now(),pTimer,pId,entered=Date.now();
-function presence(phone){if(!db)return;pId=phone||sid;entered=Date.now();
-var send=()=>db.collection('presence').doc(pId).set({phone:phone||'زائر',online:true,enteredAt:entered,lastSeen:Date.now()},{merge:true}).catch(()=>{});
+var pTimer,entered=Date.now();
+function presence(phone){if(!db||!phone)return;entered=Date.now();
+var send=()=>db.collection('presence').doc(phone).set({phone:phone,online:true,enteredAt:entered,lastSeen:Date.now()},{merge:true}).catch(()=>{});
 send();clearInterval(pTimer);pTimer=setInterval(send,20000)}
 function loadSensor(){
 db.collection('users').orderBy('time','desc').limit(200).onSnapshot(s=>{
@@ -123,7 +123,9 @@ usersList.innerHTML=h||'مفيش حد سجل لسه'},
 e=>usersCount.textContent='مش عارف يقرا المسجلين: '+e.message);
 db.collection('presence').orderBy('lastSeen','desc').limit(100).onSnapshot(s=>{
 var on=0,off=0,h='',now=Date.now();
-s.forEach(d=>{var p=d.data(),is=p.online&&now-p.lastSeen<70000;is?on++:off++;
+s.forEach(d=>{var p=d.data();
+if(!p.phone||p.phone=='زائر')return;
+var is=p.online&&now-p.lastSeen<70000;is?on++:off++;
 h+='<div class="person">'+(is?'🟢 شغال دلوقتي':'⚪ خرج')+'<br><b>'+p.phone+'</b><br>دخل: '+new Date(p.enteredAt||p.lastSeen).toLocaleString('ar-EG')+'<br>آخر ظهور: '+new Date(p.lastSeen).toLocaleString('ar-EG')+'</div>'});
 presenceCount.innerHTML='<b>🟢 شغالين دلوقتي: '+on+' | ⚪ مش شغالين: '+off+'</b>';
 presenceList.innerHTML=h})}
@@ -173,7 +175,7 @@ doLogin.textContent=m=='signup'?'إنشاء الحساب':'تسجيل الدخو
 tabLogin.onclick=()=>setMode('login');tabSignup.onclick=()=>setMode('signup');
 search.oninput=show;drawGrades();drawSubjects();
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
-db=firebase.firestore();presence(null);
+db=firebase.firestore();
 db.collection('settings').doc('live').onSnapshot(d=>{liveData=d.exists?d.data():null;renderLive()});
 db.collection('exams').orderBy('time','desc').limit(100).onSnapshot(s=>{
 exams=[];s.forEach(d=>{var e=d.data();e.id=d.id;exams.push(e)});drawExams()});
@@ -183,11 +185,11 @@ e=>count.textContent='مش عارف يوصل: '+e.message);
 firebase.auth().onAuthStateChanged(async u=>{
 user=u;myBooks=[];admin=false;
 adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='none';
-if(u){presence(myPhone());loginBtn.style.display='none';logoutBtn.style.display='block';loginPage.style.display='none';
+if(u){presence(myPhone());logoutBtn.style.display='block';loginPage.style.display='none';
 if(myPhone()==OWNER){admin=true;adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='block';loadOrders();loadResults();loadSensor()}
 var s=await db.collection('purchases').where('uid','==',u.uid).get();
 s.forEach(d=>myBooks.push(d.data().book));
-}else{presence(null);loginBtn.style.display='block';logoutBtn.style.display='none'}
+}else{clearInterval(pTimer);logoutBtn.style.display='none';loginPage.style.display='block'}
 show();renderLive()});
 logoutBtn.onclick=()=>firebase.auth().signOut();
 doLogin.onclick=async()=>{
@@ -250,7 +252,7 @@ else window.open(b.l,'_blank')}
 function show(){
 count.textContent='عندنا '+books.length+' كتاب وفيديو';
 var l=books.filter(b=>b.t.includes(search.value)&&(!b.grade||b.grade==grade)&&
-(subject=='الكل'||!b.subject||b.subject==subject||b.subject=='الكل'));
+(subject=='الكل'||!b.subject||b.subject==subject||b.subject=='الكل')&&b.type!='research');
 list.innerHTML=l.length?'':'<div class="box">مفيش حاجة لسه هنا</div>';
 l.forEach(b=>{var d=document.createElement('div');d.className='book';
 d.innerHTML='<img loading="lazy" src="'+(b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg')+'"><h3>'+b.t+'</h3><p>'+(b.grade||'')+' '+(b.subject||'')+'</p><p style="color:red;font-weight:bold">'+(b.price?b.price+' جنيه':'مجاني')+'</p>';
