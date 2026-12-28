@@ -1,20 +1,32 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wolf AI</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
-<style>body{font-family:Arial;background:#0f172a;color:#fff;margin:10px}h1{text-align:center}
-#chat{height:65vh;overflow:auto;background:#1e293b;padding:10px;border-radius:12px}
-.msg{background:#334155;padding:10px;margin:8px;border-radius:10px;white-space:pre-wrap}
-input{width:72%;padding:14px;border-radius:10px;border:0}button{width:22%;padding:14px;border-radius:10px;border:0}</style></head>
-<body><h1>🐺 Wolf AI</h1><div id="chat"></div><br>
-<input id="t" placeholder="اكتب رسالتك"><button onclick="send()">ابعت</button>
+<title>Wolf Books</title>
+<style>body{font-family:Arial;background:#0f172a;color:#fff;margin:15px}h1{text-align:center}
+input{width:100%;padding:13px;margin:6px 0;border:0;border-radius:10px;box-sizing:border-box}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#facc15;font-weight:bold}
+.book{background:#1e293b;padding:15px;margin:12px 0;border-radius:12px}.book a{color:#facc15}
+.del{background:#ef4444;color:#fff;margin-top:8px}</style></head>
+<body><h1>🐺 Wolf Books</h1>
+<input id="title" placeholder="اسم الكتاب">
+<input id="author" placeholder="اسم المؤلف">
+<input id="link" placeholder="لينك الكتاب للقراءة">
+<button onclick="addBook()">➕ ضيف الكتاب</button>
+<input id="search" placeholder="🔍 دور على كتاب" oninput="show()">
+<div id="list"></div>
 <script>
-let key=localStorage.getItem('gemini_key');
-if(!key){key=prompt('حط مفتاح Gemini بتاعك');localStorage.setItem('gemini_key',key)}
-function add(s){let d=document.createElement('div');d.className='msg';d.textContent=s;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
-add('أهلا بيك في Wolf AI، اسألني أي حاجة');
-async function send(){let q=t.value.trim();if(!q)return;t.value='';add('انت: '+q);let wait=add('Wolf AI بيكتب...');
-try{let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key='+key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:q}]}]})});
-let j=await r.json();wait.textContent=j.candidates?.[0]?.content?.parts?.[0]?.text||('حصلت مشكلة: '+JSON.stringify(j.error||j))}
-catch(e){wait.textContent='مش عارف أوصل، جرب تاني'}}
+let books=JSON.parse(localStorage.getItem('books')||'[]');
+function save(){localStorage.setItem('books',JSON.stringify(books));show()}
+function addBook(){if(!title.value.trim())return alert('اكتب اسم الكتاب');
+books.push({t:title.value,a:author.value,l:link.value});title.value=author.value=link.value='';save()}
+function del(i){books.splice(i,1);save()}
+function show(){list.innerHTML='';books.forEach((b,i)=>{
+if(!b.t.includes(search.value))return;
+let d=document.createElement('div');d.className='book';
+d.innerHTML='<h3></h3><p></p>';d.querySelector('h3').textContent='📖 '+b.t;
+d.querySelector('p').textContent='المؤلف: '+(b.a||'مش معروف');
+if(b.l){let a=document.createElement('a');a.href=b.l;a.target='_blank';a.textContent='اقرا الكتاب';d.appendChild(a)}
+let x=document.createElement('button');x.className='del';x.textContent='امسح';x.onclick=()=>del(i);d.appendChild(x);
+list.appendChild(d)})}
+show();
 </script></body></html>
