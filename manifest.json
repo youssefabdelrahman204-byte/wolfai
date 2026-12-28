@@ -1,0 +1,11 @@
+{
+"name":"Wolf Books",
+"short_name":"Wolf Books",
+"start_url":"./index.html",
+"display":"standalone",
+"background_color":"#020617",
+"theme_color":"#020617",
+"icons":[
+{"src":"https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg","sizes":"512x512","type":"image/jpeg","purpose":"any"}
+]
+}
