@@ -9,8 +9,7 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 #adminBox{display:none;background:#111827;padding:15px;border-radius:18px;margin:15px 0}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;margin-top:15px}
 .book{background:#1e293b;border-radius:18px;overflow:hidden}.book img{width:100%;height:220px;object-fit:cover;background:#334155}
-.info{padding:12px}.cat{color:#facc15}.book a{color:#38bdf8}.del{background:#ef4444;color:#fff;margin-top:10px;padding:10px}
-.open{background:#22c55e;color:#fff;margin-top:10px;padding:10px}</style></head>
+.info{padding:12px}.cat{color:#facc15}.book a{color:#38bdf8}.del{background:#ef4444;color:#fff;margin-top:10px;padding:10px}</style></head>
 <body><header><h1>🐺 Wolf Books</h1><p id="count">بيحمل الكتب...</p></header><main>
 <button id="loginBtn">🔐 دخول صاحب الموقع</button>
 <div id="adminBox"><h3>ضيف كتاب جديد</h3>
@@ -18,44 +17,23 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 <input id="cover" placeholder="لينك صورة الغلاف">
 <select id="cat"><option>عام</option><option>روايات</option><option>دراسة</option><option>دين</option><option>تاريخ</option><option>أطفال</option></select>
 <input id="link" placeholder="لينك الكتاب للقراءة">
-<p>أو اختار أي ملف من موبايلك:</p>
-<input id="pdf" type="file">
-<button id="addBtn">➕ ارفع الكتاب</button><p id="upStatus"></p></div>
+<p>أو اختار ملف PDF من موبايلك:</p>
+<input id="pdf" type="file" accept="application/pdf">
+<button id="addBtn">➕ ارفع الكتاب</button></div>
 <input id="search" placeholder="🔍 دور على كتاب">
 <div id="list"></div></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy,setDoc,getDoc,getDocs}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 const db=getFirestore(app);let books=[],admin=false;
-const upStatus=document.getElementById('upStatus');
 loginBtn.onclick=()=>{if(prompt('اكتب كلمة سر صاحب الموقع')==='wolf2026'){admin=true;adminBox.style.display='block';loginBtn.style.display='none';show()}else alert('كلمة السر غلط')};
 addBtn.onclick=async()=>{if(!title.value.trim())return alert('اكتب اسم الكتاب');
-let finalLink=link.value,fileId='',fileName='',fileType='';
-let f=pdf.files[0];
-if(f){if(f.size>20*1024*1024)return alert('الملف أكبر من 20 ميجا');
-try{upStatus.textContent='بيترفع... ما تقفلش الصفحة';
-let buf=new Uint8Array(await f.arrayBuffer()),bin='';
-for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));
-let b64=btoa(bin),ref=doc(collection(db,'files'));
-fileId=ref.id;fileName=f.name;fileType=f.type||'application/octet-stream';
-let size=600000,total=Math.ceil(b64.length/size);
-for(let i=0;i<total;i++){await setDoc(doc(db,'files',fileId,'chunks',String(i).padStart(6,'0')),{data:b64.slice(i*size,[STRIPPED]
-upStatus.textContent='بيترفع '+(i+1)+' من '+total}
-await setDoc(ref,{name:fileName,type:fileType,total:total});
-}catch(e){return alert('مشكلة في الرفع: '+e.message)}}
-await addDoc(collection(db,'books'),{t:title.value,a:author.value,c:cover.value,cat:cat.value,l:finalLink,fileId:fileId,fileName:fileName,time:Date.now()});
-title.value=author.value=cover.value=link.value=pdf.value='';upStatus.textContent='';
-alert('الكتاب اترفع وظهر لكل الناس')};
-async function openFile(id){let meta=await getDoc(doc(db,'files',id));
-let snap=await getDocs(collection(db,'files',id,'chunks'));
-let parts=[];snap.forEach(d=>parts.push([d.id,d.data().data]));
-parts.sort();let bin=atob(parts.map(p=>p[1]).join(''));
-let bytes=new Uint8Array(bin.length);
-for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-let a=document.createElement('a');
-a.href=URL.createObjectURL(new Blob([bytes],{type:meta.data().type}));
-a.download=meta.data().name;a.target='_blank';a.click()}
+let finalLink=link.value;
+if(pdf.files[0]){if(pdf.files[0].size>700000)return alert('الملف كبير، حط لينكه بدل ما ترفعه');
+finalLink=await new Promise(r=>{let f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(pdf.files[0])})}
+await addDoc(collection(db,'books'),{t:title.value,a:author.value,c:cover.value,cat:cat.value,l:finalLink,time:Date.now()});
+title.value=author.value=cover.value=link.value=pdf.value='';alert('الكتاب اترفع وظهر لكل الناس')};
 search.oninput=show;
 onSnapshot(query(collection(db,'books'),orderBy('time','desc')),s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));show()});
 function show(){count.textContent='عندنا '+books.length+' كتاب';list.innerHTML='';
@@ -66,8 +44,6 @@ let info=document.createElement('div');info.className='info';info.innerHTML='<h3
 info.querySelector('h3').textContent=b.t;info.querySelectorAll('p')[0].textContent=b.a||'مش معروف';
 info.querySelectorAll('p')[1].textContent=b.cat||'عام';
 if(b.l){let a=document.createElement('a');a.href=b.l;a.target='_blank';a.textContent='اقرا الكتاب';info.appendChild(a)}
-if(b.fileId){let x=document.createElement('button');x.className='open';x.textContent='افتح الملف';
-x.onclick=()=>openFile(b.fileId);info.appendChild(x)}
 if(admin){let x=document.createElement('button');x.className='del';x.textContent='امسح';
 x.onclick=()=>deleteDoc(doc(db,'books',b.id));info.appendChild(x)}
 d.appendChild(info);list.appendChild(d)})}
