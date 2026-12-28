@@ -5,7 +5,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#58b368">
 <link rel="icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
-<style>*{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;color:#0f172a;margin:0;padding-bottom:90px}
+<style>*{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;color:#0f172a;margin:0;padding-bottom:40px}
 .top{background:#58b368;padding:12px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:20}
 .top img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #fff}
 .top input{flex:1;min-width:0;padding:13px;border:0;border-radius:14px;font-size:16px;margin:0}
@@ -23,7 +23,6 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 #adminBox,#ordersBox{display:none;background:#fff;padding:15px;border-radius:18px;margin:12px 0;border:2px solid #38bdf8}
 .order{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin:10px 0}
 .order button{background:#16a34a;margin-top:8px}
-.chatPerson{background:#eef2f7;color:#0f172a;margin:6px 0;text-align:right}
 .book{background:#fff;border:2px solid #38bdf8;border-radius:22px;overflow:hidden;margin:16px 0;padding:14px}
 .book img{width:100%;height:240px;object-fit:cover;border-radius:16px;background:#334155}
 .book h3{color:#1464d2;font-size:24px;margin:12px 0 4px}.book p{color:#64748b}
@@ -31,23 +30,15 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 .row{display:flex;gap:10px;align-items:center}.row button{flex:1}
 .fav{background:#eef2f7;color:#1464d2}.del{background:#ef4444;margin-top:8px}.buy{background:#16a34a}
 #moreBtn{display:none;background:#58b368;margin:16px 0}
-.support{position:fixed;bottom:18px;left:18px;width:auto;padding:15px 22px;border-radius:40px;z-index:30;box-shadow:0 4px 18px #0004}
 #reader{display:none;position:fixed;inset:0;background:#000;z-index:99}
 #reader iframe{width:100%;height:92%;border:0}#closeBtn{height:8%;border-radius:0;background:#ef4444}
-#loginPage,#chatPage{display:none;position:fixed;inset:0;background:#eef2f7;z-index:50;padding:16px;overflow:auto}
+#loginPage{display:none;position:fixed;inset:0;background:#eef2f7;z-index:50;padding:16px;overflow:auto}
 .loginCard{background:#f8fafc;border-radius:24px;padding:24px 18px;max-width:520px;margin:20px auto;text-align:center}
 .loginCard img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #58b368}
 .loginCard h2{font-size:28px}.loginCard p{color:#64748b;line-height:1.8}
 .guest{background:#fff;color:#1464d2;border:1px solid #cbd5e1;margin-top:10px}
 .tabs{display:flex;gap:8px;margin:12px 0}.tabs button{background:#e2e8f0;color:#0f172a}.tabs button.on{background:#1464d2;color:#fff}
 #logoutBtn{display:none;background:#fff;color:#ef4444;border:1px solid #fecaca;margin-top:10px}
-.chatWrap{max-width:650px;margin:auto;background:#fff;border-radius:22px;padding:16px;min-height:85vh;display:flex;flex-direction:column}
-#messages{flex:1;overflow:auto;padding:10px 0}
-.msg{max-width:80%;padding:11px 14px;border-radius:18px;margin:8px 0;line-height:1.6;word-break:break-word}
-.mine{background:#1464d2;color:#fff;margin-right:auto;border-bottom-left-radius:4px}
-.theirs{background:#e2e8f0;margin-left:auto;border-bottom-right-radius:4px}
-.sendRow{display:flex;gap:8px}.sendRow input{flex:1;margin:0}.sendRow button{width:auto;padding:14px 22px}
-.closeChat{background:#ef4444;margin-bottom:10px}
 </style></head>
 <body>
 <div class="top">
@@ -64,11 +55,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <div class="stat"><b class="green" id="totalCount">0</b><h3>💡 كتب حالية</h3><p>كل الكتب الموجودة في المنصة دلوقتي.</p></div>
 <button id="loginBtn" onclick="document.getElementById('loginPage').style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn">تسجيل الخروج</button>
-<div id="ordersBox">
-<h3>👑 لوحة صاحب المنصة</h3>
-<h3>💬 رسايل الناس</h3><div id="chatList">مفيش رسايل لسه</div>
-<h3>💰 طلبات الشراء</h3><div id="orders">مفيش طلبات لسه</div>
-</div>
+<div id="ordersBox"><h3>💰 طلبات الشراء</h3><div id="orders">مفيش طلبات لسه</div></div>
 <div id="adminBox"><h3>ضيف كورس أو كتاب أو بحث جديد</h3>
 <input id="title" placeholder="اسم الكتاب أو البحث"><input id="author" placeholder="اسم المؤلف">
 <input id="cover" placeholder="لينك صورة الغلاف">
@@ -82,17 +69,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <div id="list"></div>
 <button id="moreBtn">⬇️ هات كتب كمان</button>
 </main>
-<button class="support" id="supportBtn">💬 تواصل مع الدعم</button>
 <div id="reader"><button id="closeBtn">✖ اقفل الكتاب</button><iframe id="frame"></iframe></div>
-<div id="chatPage"><div class="chatWrap">
-<button class="closeChat" id="closeChat">✖ اقفل الشات</button>
-<h3 id="chatTitle" style="margin:4px 0">💬 كلم صاحب المنصة</h3>
-<div id="messages"></div>
-<div class="sendRow">
-<input id="chatInput" placeholder="اكتب رسالتك هنا...">
-<button id="sendBtn">ابعت</button>
-</div>
-</div></div>
 <div id="loginPage"><div class="loginCard">
 <img loading="lazy" src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <h2 id="loginTitle">أهلا تاني! جاهز للمذاكرة؟</h2>
@@ -113,7 +90,6 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <script>
 var OWNER='01044031068';
 var books=[],admin=false,filter='الكل',db=null,mode='login',currentUser=null,myBooks=[],shown=20;
-var chatUid=null,chatPhone='',unsubChat=null;
 var favs=[];try{favs=JSON.parse(localStorage.getItem('favs')||'[]')}catch(e){favs=[]}
 try{books=JSON.parse(localStorage.getItem('booksCache')||'[]')}catch(e){books=[]}
 var $=function(id){return document.getElementById(id)};
@@ -140,49 +116,6 @@ b.onclick=function(){filter=c;shown=20;var all=document.querySelectorAll('.cats 
 $('cats').appendChild(b)});
 $('search').oninput=function(){shown=20;show()};
 $('closeBtn').onclick=function(){$('reader').style.display='none';$('frame').src=''};
-$('closeChat').onclick=function(){$('chatPage').style.display='none';if(unsubChat)unsubChat()};
-function openChat(uid,phone,title){
-chatUid=uid;chatPhone=phone;
-$('chatTitle').textContent=title;
-$('chatPage').style.display='block';
-if(unsubChat)unsubChat();
-unsubChat=db.collection('messages').where('uid','==',uid).onSnapshot(function(s){
-var arr=[];s.forEach(function(d){arr.push(d.data())});
-arr.sort(function(a,b){return a.time-b.time});
-var box=$('messages');box.innerHTML='';
-if(!arr.length)box.innerHTML='<p style="color:#64748b;text-align:center">ابدأ الكلام، اكتب رسالتك تحت</p>';
-arr.forEach(function(m){
-var div=document.createElement('div');
-var mine=admin?m.from==='owner':m.from==='user';
-div.className='msg '+(mine?'mine':'theirs');
-div.textContent=m.text;box.appendChild(div)});
-box.scrollTop=box.scrollHeight})}
-$('supportBtn').onclick=function(){
-if(admin){$('ordersBox').scrollIntoView();return}
-if(!currentUser){alert('اعمل حساب أو سجل دخول الأول عشان تكلم صاحب المنصة');$('loginPage').style.display='block';return}
-openChat(currentUser.uid,currentUser.email.split('@')[0],'💬 كلم صاحب المنصة')};
-$('sendBtn').onclick=async function(){
-var text=$('chatInput').value.trim();
-if(!text||!chatUid)return;
-$('chatInput').value='';
-await db.collection('messages').add({
-uid:chatUid,phone:chatPhone,
-from:admin?'owner':'user',
-text:text,time:Date.now()});
-if(!admin)pingOwner('رسالة جديدة من '+chatPhone+': '+text)};
-$('chatInput').onkeydown=function(e){if(e.key==='Enter')$('sendBtn').click()};
-function loadChatList(){
-db.collection('messages').limit(200).onSnapshot(function(s){
-var people={};
-s.forEach(function(d){var m=d.data();people[m.uid]=m.phone});
-var box=$('chatList');box.innerHTML='';
-var keys=Object.keys(people);
-if(!keys.length){box.textContent='مفيش رسايل لسه';return}
-keys.forEach(function(uid){
-var btn=document.createElement('button');btn.className='chatPerson';
-btn.textContent='💬 '+people[uid];
-btn.onclick=function(){openChat(uid,people[uid],'💬 الشات مع '+people[uid])};
-box.appendChild(btn)})})}
 if(books.length)show();
 try{
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
@@ -206,7 +139,7 @@ if(phone===OWNER){
 admin=true;
 $('adminBox').style.display='block';
 $('ordersBox').style.display='block';
-loadOrders();loadChatList();
+loadOrders();
 }
 try{
 var s=await db.collection('purchases').where('uid','==',user.uid).get();
@@ -246,7 +179,7 @@ else alert('حصلت مشكلة: '+e.message);
 async function buyBook(b){
 if(!currentUser){alert('اعمل حساب أو سجل دخول الأول عشان تشتري');$('loginPage').style.display='block';return}
 var phone=currentUser.email.split('@')[0];
-var ok=confirm('سعر "'+b.t+'" هو '+b.price+' جنيه.\n\nحول المبلغ فودافون كاش على الرقم ده:\n01044031068\n\nوبعد ما تحول اضغط موافق، وطلبك هيوصل لصاحب المنصة. هو هيتأكد إن الفلوس وصلت محفظته وبعدين يفتحلك الكتاب.\n\nولو عايز تسأل قبل ما تشتري، اضغط إلغاء وكلمه من زرار تواصل مع الدعم.');
+var ok=confirm('سعر "'+b.t+'" هو '+b.price+' جنيه.\n\nحول المبلغ فودافون كاش على الرقم ده:\n01044031068\n\nوبعد ما تحول اضغط موافق، وطلبك هيوصل لصاحب المنصة. هو هيتأكد إن الفلوس وصلت محفظته وبعدين يفتحلك الكتاب.');
 if(!ok)return;
 await db.collection('orders').add({uid:currentUser.uid,phone:phone,book:b.id,title:b.t,price:b.price,status:'pending',time:Date.now()});
 pingOwner('طلب شراء جديد: '+b.t+' بمبلغ '+b.price+' جنيه من رقم '+phone);
@@ -339,4 +272,14 @@ var f=document.createElement('button');f.className='fav';
 f.textContent=favs.indexOf(b.id)>-1?'⭐ محفوظ':'☆ احفظ';
 f.onclick=function(){if(favs.indexOf(b.id)>-1)favs=favs.filter(function(x){return x!==b.id});else favs.push(b.id);localStorage.setItem('favs',JSON.stringify(favs));show()};
 row.appendChild(f);d.appendChild(row);
-if(admin){var x=doc
+if(admin){var x=document.createElement('button');x.className='del';x.textContent='امسح';
+x.onclick=async function(){
+var s=await db.collection('chunks').where('book','==',b.id).get();
+s.forEach(function(doc){doc.ref.delete()});
+await db.collection('books').doc(b.id).delete();
+books=books.filter(function(y){return y.id!==b.id});
+try{localStorage.setItem('booksCache',JSON.stringify(books))}catch(e){}
+show()};
+d.appendChild(x)}
+list.appendChild(d)})}
+</script></body></html>
