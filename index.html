@@ -36,7 +36,7 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 <input id="cover" placeholder="لينك صورة الغلاف">
 <select id="cat"><option>عام</option><option>روايات</option><option>دراسة</option><option>دين</option><option>تاريخ</option><option>أطفال</option></select>
 <input id="link" placeholder="لينك الكتاب">
-<p>أو اختار ملف PDF صغير من موبايلك عشان يفتح جوه الموقع:</p>
+<p>أو اختار ملف PDF من موبايلك، مهما كان حجمه:</p>
 <input id="pdf" type="file" accept="application/pdf">
 <button id="addBtn">➕ ارفع الكتاب</button></div>
 <input id="search" placeholder="🔍 دور على كتاب">
@@ -68,15 +68,39 @@ db.collection('books').orderBy('time','desc').onSnapshot(function(s){
 books=[];s.forEach(function(d){var b=d.data();b.id=d.id;books.push(b)});show();
 },function(e){$('count').textContent='مش عارف يوصل للكتب: '+e.message});
 }catch(e){$('count').textContent='في مشكلة: '+e.message}
-$('addBtn').onclick=function(){
+$('addBtn').onclick=async function(){
 if(!$('title').value.trim())return alert('اكتب اسم الكتاب');
-var send=function(finalLink){
-db.collection('books').add({t:$('title').value,a:$('author').value,c:$('cover').value,cat:$('cat').value,l:finalLink,time:Date.now()}).then(function(){
-$('title').value=$('author').value=$('cover').value=$('link').value=$('pdf').value='';alert('الكتاب اترفع')})};
+var btn=$('addBtn');btn.disabled=true;
+try{
 var file=$('pdf').files[0];
-if(file){if(file.size>700000)return alert('الملف كبير، حط لينكه بدل ما ترفعه');
-var f=new FileReader();f.onload=function(){send(f.result)};f.readAsDataURL(file)}
-else send($('link').value)};
+if(!file){
+await db.collection('books').add({t:$('title').value,a:$('author').value,c:$('cover').value,cat:$('cat').value,l:$('link').value,time:Date.now()});
+}else{
+btn.textContent='بيقرا الملف...';
+var data=await new Promise(function(r){var f=new FileReader();f.onload=function(){r(f.result)};f.readAsDataURL(file)});
+var size=500000,total=Math.ceil(data.length/size);
+var ref=await db.collection('books').add({t:$('title').value,a:$('author').value,c:$('cover').value,cat:$('cat').value,l:'',chunks:total,time:Date.now()});
+for(var i=0;i<total;i++){
+btn.textContent='بيرفع حتة '+(i+1)+' من '+total+'، استنى وما تقفلش';
+await db.collection('chunks').add({book:ref.id,i:i,d:data.substring(i*size,(i+1)*size)});
+}
+}
+$('title').value=$('author').value=$('cover').value=$('link').value=$('pdf').value='';
+alert('الكتاب اترفع وظهر لكل الناس');
+}catch(e){alert('حصلت مشكلة: '+e.message)}
+btn.disabled=false;btn.textContent='➕ ارفع الكتاب'};
+async function openBook(b,btn){
+if(b.chunks){
+btn.textContent='بيجمع الكتاب، استنى...';
+var s=await db.collection('chunks').where('book','==',b.id).get();
+var parts=[];s.forEach(function(d){parts.push(d.data())});
+parts.sort(function(x,y){return x.i-y.i});
+var data=parts.map(function(p){return p.d}).join('');
+$('frame').src=data;$('reader').style.display='block';
+btn.textContent='📖 اقرا الكتاب';
+}else if(b.l.length>1000||b.l.endsWith('.pdf')){
+$('frame').src=b.l;$('reader').style.display='block';
+}else window.open(b.l,'_blank')}
 function show(){
 $('count').textContent='عندنا '+books.length+' كتاب في مكتبة الذئب';
 var list=$('list');list.innerHTML='';
@@ -90,14 +114,18 @@ var info=document.createElement('div');info.className='info';
 var h=document.createElement('h3');h.textContent=b.t;info.appendChild(h);
 var p=document.createElement('p');p.textContent=b.a||'مش معروف';info.appendChild(p);
 var c=document.createElement('p');c.className='cat';c.textContent=b.cat||'عام';info.appendChild(c);
-if(b.l){var r=document.createElement('button');r.className='read';r.textContent='📖 اقرا الكتاب';
-r.onclick=function(){if(b.l.length>1000||b.l.endsWith('.pdf')){$('frame').src=b.l;$('reader').style.display='block'}else window.open(b.l,'_blank')};
+if(b.l||b.chunks){var r=document.createElement('button');r.className='read';r.textContent='📖 اقرا الكتاب';
+r.onclick=function(){openBook(b,r)};
 info.appendChild(r)}
 var f=document.createElement('button');f.className='fav';
 f.textContent=favs.indexOf(b.id)>-1?'⭐ في المفضلة':'☆ ضيف للمفضلة';
 f.onclick=function(){if(favs.indexOf(b.id)>-1)favs=favs.filter(function(x){return x!==b.id});else favs.push(b.id);localStorage.setItem('favs',JSON.stringify(favs));show()};
 info.appendChild(f);
 if(admin){var x=document.createElement('button');x.className='del';x.textContent='امسح';
-x.onclick=function(){db.collection('books').doc(b.id).delete()};info.appendChild(x)}
+x.onclick=async function(){
+var s=await db.collection('chunks').where('book','==',b.id).get();
+s.forEach(function(doc){doc.ref.delete()});
+db.collection('books').doc(b.id).delete()};
+info.appendChild(x)}
 d.appendChild(info);list.appendChild(d)})}
 </script></body></html>
