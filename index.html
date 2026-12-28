@@ -234,10 +234,10 @@ btn.textContent='بيجمع الكتاب، استنى...';
 var s=await db.collection('chunks').where('book','==',b.id).get();
 var parts=[];s.forEach(function(d){parts.push(d.data())});
 parts.sort(function(x,y){return x.i-y.i});
-$('frame').src=parts.map(function(p){return p.d}).join('');
-$('reader').style.display='block';btn.textContent='الدخول للكورس';
-}else if(b.l.length>1000||b.l.endsWith('.pdf')){
-$('frame').src=b.l;$('reader').style.display='block';
+var data=parts.map(function(p){return p.d}).join('');
+var blob=await (await fetch(data)).blob();
+window.open(URL.createObjectURL(blob),'_blank');
+btn.textContent='الدخول للكورس';
 }else window.open(b.l,'_blank')}
 function show(){
 $('count').textContent='عندنا '+books.length+' كتاب في مكتبة الذئب';
