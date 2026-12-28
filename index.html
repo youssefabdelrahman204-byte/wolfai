@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wolf Books</title>
+<title>Wolf Books | منصة الثانوية العامة</title>
 <link rel="icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;margin:0;padding-bottom:90px}
@@ -12,6 +12,9 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#1464d2;co
 input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;border-radius:14px;font-size:16px;font-family:Arial}
 .box,.book{background:#fff;padding:15px;border-radius:18px;margin:12px 0;border:2px solid #38bdf8}
 .book img{width:100%;height:240px;object-fit:cover;border-radius:16px}
+.folders{display:flex;gap:10px;margin:14px 0}
+.folders button{flex:1;padding:20px 6px;background:#fff;color:#0f172a;border:2px solid #cbd5e1;font-size:18px}
+.folders button.on{background:#1464d2;color:#fff;border-color:#1464d2}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.cats button{width:auto;white-space:nowrap;background:#fff;color:#000;border:1px solid #ccc}
 .cats button.on{background:#1464d2;color:#fff}.row{display:flex;gap:10px}.row button{flex:1}
 .buy{background:#16a34a}.del{background:#ef4444;margin-top:8px}.fav{background:#eef2f7;color:#1464d2}
@@ -25,19 +28,27 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 .loginCard img{width:110px;height:110px;border-radius:50%;object-fit:cover}
 </style></head><body>
 <div class="top"><input id="search" placeholder="ابحث هنا 🔍"><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"></div>
-<div class="banner" id="banner">🔔 Wolf Books كما لم تشاهدها من قبل...</div>
+<div class="banner" id="banner">🎓 منصة Wolf Books للثانوية العامة 🐺</div>
 <main>
-<div class="box"><h3>أهلا بيك في Wolf Books 🐺</h3><p id="count">بيحمل الكتب...</p>
+<div class="box"><h3>أهلا بيك في منصة الثانوية العامة 🐺</h3><p id="count">بيحمل الكتب...</p>
 <p>📚 محفوظة: <b id="favCount">0</b> | 💡 كتب حالية: <b id="totalCount">0</b></p></div>
 <button id="loginBtn" onclick="loginPage.style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn" style="display:none;background:#fff;color:red;margin-top:10px">تسجيل الخروج</button>
-<div class="box" style="border-color:#ef4444"><h3>🔴 الحصة اللايف</h3><div id="liveArea">مفيش حصة لايف دلوقتي</div>
+<div class="folders">
+<button id="folderBooks" class="on" onclick="showSec('books')">📚<br>فولدر الكتب</button>
+<button id="folderExams" onclick="showSec('exams')">📝<br>فولدر الاختبارات</button>
+<button id="folderLive" onclick="showSec('live')">🔴<br>فولدر اللايفات</button>
+</div>
+<div id="secLive" style="display:none">
+<div class="box" style="border-color:#ef4444"><h3>🔴 فولدر اللايفات</h3><div id="liveArea">مفيش حصة لايف دلوقتي</div>
 <iframe id="liveFrame" allow="camera;microphone;fullscreen;display-capture;autoplay"></iframe>
 <div id="liveAdmin"><input id="liveTitle" placeholder="اسم المحاضرة اللايف">
 <input id="livePrice" type="number" placeholder="سعر دخول اللايف، صفر لو مجاني">
 <button onclick="startLive()" style="background:#ef4444">🔴 ابدأ اللايف وشغل الكاميرا</button>
 <button onclick="stopLive()" style="background:#64748b;margin-top:8px">اقفل اللايف</button></div></div>
-<div class="box" style="border-color:#58b368"><h3>📝 الاختبارات</h3>
+</div>
+<div id="secExams" style="display:none">
+<div class="box" style="border-color:#58b368"><h3>📝 فولدر الاختبارات</h3>
 <div id="examList">بيحمل...</div><div id="examArea"></div>
 <div id="examAdmin">
 <input id="examTitle" placeholder="اسم الاختبار">
@@ -46,6 +57,8 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <button onclick="createExam()" style="background:#58b368">➕ اعمل الاختبار</button>
 <div id="examResults"></div>
 </div></div>
+</div>
+<div id="secBooks">
 <div class="box" id="presenceBox"><h3>👀 جهاز الاستشعار</h3><p id="presenceCount"></p><div id="presenceList"></div></div>
 <div class="box" id="ordersBox"><h3>💰 طلبات الشراء</h3><div id="orders"></div></div>
 <div class="box" id="adminBox"><h3>ضيف كورس أو كتاب أو بحث جديد</h3>
@@ -58,6 +71,7 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <button id="addBtn" style="background:#58b368">➕ ارفع الكتاب</button></div>
 <div class="cats" id="cats"></div><div id="list"></div>
 <button id="moreBtn" style="display:none;background:#58b368">⬇️ هات كتب كمان</button>
+</div>
 </main>
 <a class="support" href="https://wa.me/201044031068" target="_blank">💬 تواصل مع الدعم</a>
 <div id="loginPage"><div class="loginCard">
@@ -77,6 +91,13 @@ var OWNER='01044031068',books=[],admin=false,filter='الكل',db,mode='login',u
 var favs=JSON.parse(localStorage.getItem('favs')||'[]');
 try{books=JSON.parse(localStorage.getItem('booksCache')||'[]')}catch(e){}
 var $=id=>document.getElementById(id);
+function showSec(s){
+secBooks.style.display=s=='books'?'block':'none';
+secExams.style.display=s=='exams'?'block':'none';
+secLive.style.display=s=='live'?'block':'none';
+folderBooks.className=s=='books'?'on':'';
+folderExams.className=s=='exams'?'on':'';
+folderLive.className=s=='live'?'on':''}
 function myPhone(){return user?user.email.split('@')[0]:'زائر'}
 function ping(t){fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{method:'POST',body:t,headers:{Title:'Wolf Books',Priority:'high'}}).catch(()=>{})}
 var sid='guest-'+Math.random().toString(36).slice(2)+Date.now(),pTimer,pId,entered=Date.now();
@@ -144,7 +165,7 @@ tabLogin.onclick=()=>setMode('login');tabSignup.onclick=()=>setMode('signup');
 var b=document.createElement('button');b.textContent=c;if(c=='الكل')b.className='on';
 b.onclick=()=>{filter=c;shown=20;document.querySelectorAll('.cats button').forEach(x=>x.classList.remove('on'));b.classList.add('on');show()};
 cats.appendChild(b)});
-search.oninput=()=>{shown=20;show()};
+search.oninput=()=>{shown=20;showSec('books');show()};
 if(books.length)show();
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 db=firebase.firestore();presence(null);loadExams();
@@ -162,7 +183,7 @@ logoutBtn.style.display='block';loginPage.style.display='none';
 if(phone==OWNER){admin=true;adminBox.style.display=ordersBox.style.display=presenceBox.style.display=liveAdmin.style.display=examAdmin.style.display='block';loadOrders();loadPresence();loadExamResults()}
 var s=await db.collection('purchases').where('uid','==',u.uid).get();
 s.forEach(d=>myBooks.push(d.data().book));
-}else{presence(null);banner.textContent='🔔 Wolf Books كما لم تشاهدها من قبل...';
+}else{presence(null);banner.textContent='🎓 منصة Wolf Books للثانوية العامة 🐺';
 loginBtn.style.display='block';logoutBtn.style.display='none'}
 show();renderLive()});
 logoutBtn.onclick=()=>firebase.auth().signOut();
