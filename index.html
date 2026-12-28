@@ -8,8 +8,9 @@
 <link rel="apple-touch-icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <style>*{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;color:#0f172a;margin:0;padding-bottom:90px}
 .top{background:#58b368;padding:12px;display:flex;gap:8px;align-items:center;position:sticky;top:0;z-index:20}
-.top img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.top img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #fff}
 .top input{flex:1;min-width:0;padding:13px;border:0;border-radius:14px;font-size:16px;margin:0}
+.top button{width:auto;flex:none}
 .menu{background:#1464d2;color:#fff;border:0;border-radius:14px;padding:12px 16px;font-size:20px}
 .bell{background:#fff;border:0;border-radius:14px;padding:10px 14px;font-size:22px;position:relative;cursor:pointer}
 .badge{display:none;position:absolute;top:-6px;left:-6px;background:#ef4444;color:#fff;border-radius:50%;min-width:24px;height:24px;line-height:24px;font-size:14px;font-weight:bold;padding:0 4px}
@@ -335,5 +336,4 @@ pr.textContent=b.price>0?b.price+' جنيه':'مجاني';d.appendChild(pr);
 var date=document.createElement('p');date.textContent='📅 '+new Date(b.time).toLocaleDateString('ar-EG');d.appendChild(date);
 var row=document.createElement('div');row.className='row';
 var owned=!b.price||b.price==0||admin||myBooks.indexOf(b.id)>-1;
-if(owned&&(b.l||b.chunks)){
-var r=document.createElement(
+if(owned&&(b.
