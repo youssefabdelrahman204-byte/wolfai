@@ -58,4 +58,4 @@ title.value=author.value=cover.value=link.value=pdf.value='';alert('الكتاب
 search.oninput=show;
 close.onclick=()=>{reader.style.display='none';frame.src=''};
 onSnapshot(query(collection(db,'books'),orderBy('time','desc')),s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));show()});
-function show(){count.textContent='عندنا '+books.length+' كتاب في مك
+function show(){count.textContent='عندنا '+books.length+' كتاب في مك. 
