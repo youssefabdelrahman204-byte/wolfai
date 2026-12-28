@@ -6,7 +6,23 @@ function start(){
  box.style.borderColor='red';
  box.innerHTML='<h3>🎛️ جهاز التحكم</h3><div id="controlList">بيحمل...</div>';
  document.getElementById('sensorBox').after(box);
- setInterval(function(){box.style.display=window.admin?'block':'none'},1000);
+ var del=document.createElement('button');
+ del.id='deleteMyAccount';del.textContent='🗑️ احذف حسابي نهائيًا';
+ del.style.background='#fff';del.style.color='red';del.style.display='none';
+ document.getElementById('logoutBtn').after(del);
+ del.onclick=async function(){
+  if(!confirm('متأكد؟ حسابك هيتمسح نهائيًا ومش هتعرف ترجعه'))return;
+  try{
+   await db.collection('users').doc(user.uid).delete();
+   await db.collection('presence').doc(myPhone()).delete();
+   await user.delete();
+   alert('حسابك اتحذف');
+  }catch(e){
+   alert('لازم تسجل دخول من جديد الأول وبعدين تحذف، عشان الأمان');
+   firebase.auth().signOut()}};
+ setInterval(function(){
+  box.style.display=window.admin?'block':'none';
+  del.style.display=(window.user&&myPhone()!=OWNER)?'block':'none'},1000);
  var banned={};
  db.collection('bans').onSnapshot(function(s){
   banned={};s.forEach(function(d){banned[d.id]=true});
@@ -16,7 +32,7 @@ function start(){
   draw()});
  var users=[];
  db.collection('users').orderBy('time','desc').limit(200).onSnapshot(function(s){
-  users=[];s.forEach(function(d){users.push(d.data())});draw()});
+  users=[];s.forEach(function(d){var u=d.data();u.docId=d.id;users.push(u)});draw()});
  function draw(){
   var list=document.getElementById('controlList');
   if(!list)return;
@@ -38,7 +54,16 @@ function start(){
      if(!confirm('تطرد '+u.phone+'؟ هيخرج على طول'))return;
      await db.collection('bans').doc(u.phone).set({phone:u.phone,time:Date.now()});
      alert('اتطرد وهيخرج دلوقتي')}}
-   div.appendChild(btn);list.appendChild(div)})}
+   div.appendChild(btn);
+   var x=document.createElement('button');
+   x.textContent='🗑️ احذف حسابه نهائيًا';x.style.background='#7f1d1d';
+   x.onclick=async function(){
+    if(!confirm('تحذف حساب '+u.phone+' نهائيًا؟ مش هيظهر عندك تاني ومش هيعرف يدخل'))return;
+    await db.collection('bans').doc(u.phone).set({phone:u.phone,time:Date.now()});
+    await db.collection('users').doc(u.docId).delete();
+    await db.collection('presence').doc(u.phone).delete();
+    alert('الحساب اتحذف من المنصة')};
+   div.appendChild(x);list.appendChild(div)})}
 }
 start();
 })();
