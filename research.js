@@ -61,7 +61,26 @@ function start(){
      else window.open(r.l,'_blank')}}
    else{btn.textContent='🛒 اشتري بـ '+r.price+' جنيه';btn.style.background='#16a34a';
     btn.onclick=function(){buyBook({id:d.id,t:r.t,price:r.price})}}
-   div.appendChild(btn);list.appendChild(div)})});
+   div.appendChild(btn);
+   if(window.admin){
+    var ed=document.createElement('button');
+    ed.textContent='✏️ عدل';ed.style.background='#f59e0b';
+    ed.onclick=async function(){
+     var nt=prompt('اسم البحث',r.t);if(nt===null)return;
+     var np=prompt('السعر',r.price);if(np===null)return;
+     await db.collection('books').doc(d.id).update({t:nt,price:+np||0});
+     alert('اتعدل خلاص ✅')};
+    div.appendChild(ed);
+    var del=document.createElement('button');
+    del.textContent='امسح';del.style.background='red';
+    del.onclick=async function(){
+     if(!confirm('تمسح البحث ده؟'))return;
+     var cs=await db.collection('chunks').where('book','==',d.id).get();
+     cs.forEach(function(x){x.ref.delete()});
+     db.collection('books').doc(d.id).delete()};
+    div.appendChild(del);
+   }
+   list.appendChild(div)})});
 }
 start();
 })();
