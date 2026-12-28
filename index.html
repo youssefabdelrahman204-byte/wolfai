@@ -1,50 +1,61 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wolf Books</title>
+<title>Wolf Books | Silent Storm</title>
 <style>*{box-sizing:border-box}body{font-family:Arial;background:#020617;color:#fff;margin:0}
-header{background:linear-gradient(135deg,#7c3aed,#facc15);padding:35px 15px;text-align:center;border-radius:0 0 30px 30px}
-main{max-width:900px;margin:auto;padding:15px}input,select{width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px}
-button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;font-weight:bold;font-size:16px}
-#adminBox{display:none;background:#111827;padding:15px;border-radius:18px;margin:15px 0}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;margin-top:15px}
-.book{background:#1e293b;border-radius:18px;overflow:hidden}.book img{width:100%;height:220px;object-fit:cover;background:#334155}
-.info{padding:12px}.cat{color:#facc15}.book a{color:#38bdf8}.del{background:#ef4444;color:#fff;margin-top:10px;padding:10px}</style></head>
-<body><header><h1>🐺 Wolf Books</h1><p id="count">بيحمل الكتب...</p></header><main>
+header{text-align:center;padding:20px 15px 30px;background:radial-gradient(circle at top,#1e293b,#020617);border-bottom:2px solid #facc15;border-radius:0 0 30px 30px}
+header img{width:190px;height:190px;object-fit:cover;border-radius:50%;border:3px solid #facc15;box-shadow:0 0 35px #7c3aed}
+h1{margin:10px 0 0;font-size:38px;letter-spacing:2px}.storm{color:#cbd5e1;font-style:italic}
+main{max-width:1000px;margin:auto;padding:15px}input,select{width:100%;padding:14px;margin:6px 0;border:0;border-radius:14px;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;font-weight:bold;font-size:16px;cursor:pointer}
+#adminBox{display:none;background:#111827;padding:15px;border-radius:18px;margin:15px 0;border:1px solid #334155}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.cats button{width:auto;white-space:nowrap;padding:10px 18px;background:#1e293b;color:#fff}
+.cats button.on{background:#facc15;color:#000}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:15px;margin-top:10px}
+.book{background:#111827;border:1px solid #1e293b;border-radius:18px;overflow:hidden;box-shadow:0 8px 25px #0008}
+.book img{width:100%;height:220px;object-fit:cover;background:#334155}
+.info{padding:12px}.info h3{margin:0 0 6px}.cat{color:#facc15}
+.read{background:#7c3aed;color:#fff;padding:11px;margin-top:8px}
+.fav{background:#1e293b;color:#facc15;padding:11px;margin-top:8px}
+.del{background:#ef4444;color:#fff;margin-top:8px;padding:10px}
+#reader{display:none;position:fixed;inset:0;background:#000;z-index:99}
+#reader iframe{width:100%;height:92%;border:0}#close{height:8%;border-radius:0;background:#ef4444;color:#fff}
+</style></head>
+<body>
+<header><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
+<h1>🐺 WOLF BOOKS</h1><p class="storm">Silent Storm</p><p id="count">بيحمل الكتب...</p></header>
+<main>
 <button id="loginBtn">🔐 دخول صاحب الموقع</button>
 <div id="adminBox"><h3>ضيف كتاب جديد</h3>
 <input id="title" placeholder="اسم الكتاب"><input id="author" placeholder="اسم المؤلف">
 <input id="cover" placeholder="لينك صورة الغلاف">
 <select id="cat"><option>عام</option><option>روايات</option><option>دراسة</option><option>دين</option><option>تاريخ</option><option>أطفال</option></select>
-<input id="link" placeholder="لينك الكتاب للقراءة">
-<p>أو اختار ملف PDF من موبايلك:</p>
+<input id="link" placeholder="لينك الكتاب">
+<p>أو اختار ملف PDF صغير من موبايلك عشان يفتح جوه الموقع:</p>
 <input id="pdf" type="file" accept="application/pdf">
 <button id="addBtn">➕ ارفع الكتاب</button></div>
 <input id="search" placeholder="🔍 دور على كتاب">
+<div class="cats" id="cats"></div>
 <div id="list"></div></main>
+<div id="reader"><button id="close">✖ اقفل الكتاب</button><iframe id="frame"></iframe></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
-const db=getFirestore(app);let books=[],admin=false;
+const db=getFirestore(app);let books=[],admin=false,filter='الكل';
+let favs=JSON.parse(localStorage.getItem('favs')||'[]');
+['الكل','⭐ المفضلة','عام','روايات','دراسة','دين','تاريخ','أطفال'].forEach(c=>{
+let b=document.createElement('button');b.textContent=c;if(c==='الكل')b.className='on';
+b.onclick=()=>{filter=c;document.querySelectorAll('.cats button').forEach(x=>x.classList.remove('on'));b.classList.add('on');show()};
+cats.appendChild(b)});
 loginBtn.onclick=()=>{if(prompt('اكتب كلمة سر صاحب الموقع')==='wolf2026'){admin=true;adminBox.style.display='block';loginBtn.style.display='none';show()}else alert('كلمة السر غلط')};
 addBtn.onclick=async()=>{if(!title.value.trim())return alert('اكتب اسم الكتاب');
 let finalLink=link.value;
 if(pdf.files[0]){if(pdf.files[0].size>700000)return alert('الملف كبير، حط لينكه بدل ما ترفعه');
 finalLink=await new Promise(r=>{let f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(pdf.files[0])})}
 await addDoc(collection(db,'books'),{t:title.value,a:author.value,c:cover.value,cat:cat.value,l:finalLink,time:Date.now()});
-title.value=author.value=cover.value=link.value=pdf.value='';alert('الكتاب اترفع وظهر لكل الناس')};
+title.value=author.value=cover.value=link.value=pdf.value='';alert('الكتاب اترفع')};
 search.oninput=show;
+close.onclick=()=>{reader.style.display='none';frame.src=''};
 onSnapshot(query(collection(db,'books'),orderBy('time','desc')),s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));show()});
-function show(){count.textContent='عندنا '+books.length+' كتاب';list.innerHTML='';
-books.forEach(b=>{if(!b.t.includes(search.value))return;
-let d=document.createElement('div');d.className='book';
-let img=document.createElement('img');img.src=b.c||'https://via.placeholder.com/300x400?text=Wolf+Books';d.appendChild(img);
-let info=document.createElement('div');info.className='info';info.innerHTML='<h3></h3><p></p><p class="cat"></p>';
-info.querySelector('h3').textContent=b.t;info.querySelectorAll('p')[0].textContent=b.a||'مش معروف';
-info.querySelectorAll('p')[1].textContent=b.cat||'عام';
-if(b.l){let a=document.createElement('a');a.href=b.l;a.target='_blank';a.textContent='اقرا الكتاب';info.appendChild(a)}
-if(admin){let x=document.createElement('button');x.className='del';x.textContent='امسح';
-x.onclick=()=>deleteDoc(doc(db,'books',b.id));info.appendChild(x)}
-d.appendChild(info);list.appendChild(d)})}
-</script></body></html>
+function show(){count.textContent='عندنا '+books.length+' كتاب في مك
