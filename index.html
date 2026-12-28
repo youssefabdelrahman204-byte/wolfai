@@ -31,7 +31,7 @@ input,textarea{width:100%;padding:13px;margin:5px 0;border:1px solid #cbd5e1;bor
 <button onclick="toggleBell()">🔔<span class="badge" id="bellBadge">0</span></button>
 <button onclick="toggleCart()">🛒<span class="badge" id="cartBadge">0</span></button></div>
 <img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
-🎓 منصة Wolf Books 🐺<br><small>ابتدائي • إعدادي • بكالوريا 2027</small></div>
+🎓 منصة Wolf Books 🐺<br><small>البكالوريا المصرية 2027</small></div>
 <main>
 <div class="box" id="bellBox"><h3>🔔 الإشعارات</h3><div id="notifList"></div></div>
 <div class="box" id="cartBox"><h3>🛒 السلة</h3><div id="cartList"></div><p id="cartTotal"></p>
@@ -89,10 +89,8 @@ input,textarea{width:100%;padding:13px;margin:5px 0;border:1px solid #cbd5e1;bor
 <script>
 var OWNER='01044031068',books=[],exams=[],notifs=[],admin=false,db,mode='login',user=null,myBooks=[],liveData=null,curExam=null,grade='تانية بكالوريا',subject='الكل';
 var cart=JSON.parse(localStorage.getItem('cart')||'[]');
-var GRADES=['أولى ابتدائي','تانية ابتدائي','تالتة ابتدائي','رابعة ابتدائي','خامسة ابتدائي','سادسة ابتدائي','أولى إعدادي','تانية إعدادي','تالتة إعدادي','أولى بكالوريا','تانية بكالوريا','تالتة بكالوريا'];
+var GRADES=['أولى بكالوريا','تانية بكالوريا','تالتة بكالوريا'];
 function subjectsOf(g){
-if(g.includes('ابتدائي'))return['اللغة العربية','اللغة الإنجليزية','الرياضيات','اكتشف','العلوم','الدراسات الاجتماعية','التربية الدينية','تكنولوجيا المعلومات'];
-if(g.includes('إعدادي'))return['اللغة العربية','اللغة الإنجليزية','الرياضيات','العلوم','الدراسات الاجتماعية','التربية الدينية','الحاسب الآلي'];
 if(g=='أولى بكالوريا')return['اللغة العربية','التاريخ المصري','الرياضيات','العلوم المتكاملة','الفلسفة والمنطق','اللغة الإنجليزية','التربية الدينية','اللغة الأجنبية الثانية','البرمجة وعلوم الحاسب'];
 return['اللغة العربية','التاريخ المصري','اللغة الإنجليزية','التربية الدينية','الرياضيات','الفيزياء','الكيمياء','الأحياء','البرمجة والذكاء الاصطناعي','المحاسبة','إدارة الأعمال','الاقتصاد','علم النفس','اللغة الأجنبية الثانية','الجغرافيا','الإحصاء']}
 function btn(t,fn,cls){var b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=fn;return b}
@@ -216,4 +214,11 @@ var ref=await db.collection('books').add(nb);
 for(var i=0;i<total;i++){addBtn.textContent='بيرفع حتة '+(i+1)+' من '+total;
 await db.collection('chunks').add({book:ref.id,i:i,d:data.substring(i*size,(i+1)*size)})}}
 await db.collection('notifications').add({text:'📚 جديد: '+nb.t,time:Date.now()});
-bookTitle.value=coverIn.value=priceIn.value=linkIn.value=pdfIn.value='';alert('اترفع في '+grade+' - '+
+bookTitle.value=coverIn.value=priceIn.value=linkIn.value=pdfIn.value='';alert('اترفع في '+grade+' - '+subject);
+}catch(e){alert('مشكلة: '+e.message)}
+addBtn.disabled=false;addBtn.textContent='➕ ارفع الكتاب'};
+async function openBook(b,bt){if(b.chunks){bt.textContent='بيجمع الكتاب...';
+var s=await db.collection('chunks').where('book','==',b.id).get(),parts=[];
+s.forEach(d=>parts.push(d.data()));parts.sort((x,y)=>x.i-y.i);
+var blob=await(await fetch(parts.map(p=>p.d).join(''))).blob();
+window.open(URL.createObjectURL(blob),'_blank');bt.textContent='ا
