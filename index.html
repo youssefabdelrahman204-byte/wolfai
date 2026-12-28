@@ -109,9 +109,6 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <button id="doLogin">تسجيل الدخول</button>
 <button class="guest" id="guestBtn">الدخول كزائر</button>
 </div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 var OWNER='01044031068';
 var books=[],admin=false,filter='الكل',db=null,mode='login',currentUser=null,myBooks=[];
@@ -173,12 +170,13 @@ div.className='msg '+(mine?'mine':'theirs');
 div.textContent=m.text;box.appendChild(div)});
 box.scrollTop=box.scrollHeight})}
 $('supportBtn').onclick=function(){
+if(!db){alert('استنى ثواني، المنصة لسه بتوصل بالنت');return}
 if(admin){$('ordersBox').scrollIntoView();return}
 if(!currentUser){alert('اعمل حساب أو سجل دخول الأول عشان تكلم صاحب المنصة');$('loginPage').style.display='block';return}
 openChat(currentUser.uid,currentUser.email.split('@')[0],'💬 كلم صاحب المنصة')};
 $('sendBtn').onclick=async function(){
 var text=$('chatInput').value.trim();
-if(!text||!chatUid)return;
+if(!text||!chatUid||!db)return;
 $('chatInput').value='';
 await db.collection('messages').add({
 uid:chatUid,phone:chatPhone,
@@ -199,6 +197,15 @@ var btn=document.createElement('button');btn.className='chatPerson';
 btn.textContent='💬 '+people[uid];
 btn.onclick=function(){openChat(uid,people[uid],'💬 الشات مع '+people[uid])};
 box.appendChild(btn)})})}
+function loadScript(src,cb){
+var s=document.createElement('script');s.src=src;
+s.onload=cb;
+s.onerror=function(){$('count').textContent='النت ضعيف، مش عارف يوصل للكتب. جرب تاني'};
+document.body.appendChild(s)}
+loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',function(){
+loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js',function(){
+loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',initFirebase)})});
+function initFirebase(){
 try{
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 db=firebase.firestore();
@@ -236,9 +243,10 @@ $('banner').textContent='🔔 Wolf Books كما لم تشاهدها من قبل.
 $('loginBtn').style.display='block';
 $('logoutBtn').style.display='none';show();
 }});
-}catch(e){$('count').textContent='في مشكلة: '+e.message}
-$('logoutBtn').onclick=function(){firebase.auth().signOut()};
+}catch(e){$('count').textContent='في مشكلة: '+e.message}}
+$('logoutBtn').onclick=function(){if(window.firebase)firebase.auth().signOut()};
 $('doLogin').onclick=async function(){
+if(!db)return alert('استنى ثواني، المنصة لسه بتوصل بالنت');
 var phone=$('phone').value.trim().replace(/\s/g,'');
 var pass=$('pass').value;
 if(phone.length<10)return alert('اكتب رقم هاتف صح');
@@ -285,6 +293,7 @@ await db.collection('orders').doc(d.id).update({status:'done'});
 alert('الكتاب اتفتح للمشتري')};
 div.appendChild(btn);box.appendChild(div)})})}
 $('addBtn').onclick=async function(){
+if(!db)return alert('استنى ثواني، المنصة لسه بتوصل بالنت');
 if(!$('title').value.trim())return alert('اكتب اسم الكتاب');
 var btn=$('addBtn');btn.disabled=true;
 var price=Number($('price').value||0);
@@ -330,10 +339,4 @@ var img=document.createElement('img');img.loading='lazy';
 img.src=b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg';d.appendChild(img);
 var h=document.createElement('h3');h.textContent=b.t;d.appendChild(h);
 var p=document.createElement('p');p.textContent=(b.a||'مش معروف')+' 🤎';d.appendChild(p);
-var c=document.createElement('p');c.className='cat';c.textContent=b.cat||'عام';d.appendChild(c);
-var pr=document.createElement('p');pr.className='price';
-pr.textContent=b.price>0?b.price+' جنيه':'مجاني';d.appendChild(pr);
-var date=document.createElement('p');date.textContent='📅 '+new Date(b.time).toLocaleDateString('ar-EG');d.appendChild(date);
-var row=document.createElement('div');row.className='row';
-var owned=!b.price||b.price==0||admin||myBooks.indexOf(b.id)>-1;
-if(owned&&(b.
+var c=document.createElement('p');
