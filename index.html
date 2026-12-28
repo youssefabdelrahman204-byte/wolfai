@@ -36,8 +36,8 @@ input,textarea{width:100%;padding:13px;margin:5px 0;border:1px solid #cbd5e1;bor
 <div class="box" id="bellBox"><h3>🔔 الإشعارات</h3><div id="notifList"></div></div>
 <div class="box" id="cartBox"><h3>🛒 السلة</h3><div id="cartList"></div><p id="cartTotal"></p>
 <button onclick="checkout()" style="background:#16a34a">✅ اشتري اللي في السلة</button></div>
-<div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="grades"></div>
-<h3 id="subjectTitle"></h3><div class="subjects" id="subjects"></div><p id="count">بيحمل...</p></div>
+<div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="gradeBox"></div>
+<h3 id="subjectTitle"></h3><div class="subjects" id="subjectBox"></div><p id="countTxt">بيحمل...</p></div>
 <button id="loginBtn" onclick="loginPage.style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn" style="display:none;background:#fff;color:red">تسجيل الخروج</button>
 <div class="box" id="sensorBox"><h3>👀 جهاز الاستشعار</h3>
@@ -65,21 +65,21 @@ input,textarea{width:100%;padding:13px;margin:5px 0;border:1px solid #cbd5e1;bor
 <div id="secBooks">
 <div class="box" id="ordersBox"><h3>💰 طلبات الشراء</h3><div id="orders"></div></div>
 <div class="box" id="adminBox"><h3>ضيف كتاب أو فيديو</h3>
-<input id="title" placeholder="الاسم"><input id="cover" placeholder="لينك صورة الغلاف">
-<input id="price" type="number" placeholder="السعر، صفر لو مجاني">
-<input id="link" placeholder="لينك الكتاب أو الفيديو">
+<input id="bookTitle" placeholder="الاسم"><input id="coverIn" placeholder="لينك صورة الغلاف">
+<input id="priceIn" type="number" placeholder="السعر، صفر لو مجاني">
+<input id="linkIn" placeholder="لينك الكتاب أو الفيديو">
 <p>أو اختار ملف PDF من موبايلك، مهما كان حجمه:</p>
-<input id="pdf" type="file" accept="application/pdf">
+<input id="pdfIn" type="file" accept="application/pdf">
 <button id="addBtn" style="background:#58b368">➕ ارفع الكتاب</button></div>
-<input id="search" placeholder="ابحث هنا 🔍"><div id="list"></div></div>
+<input id="searchBox" placeholder="ابحث هنا 🔍"><div id="bookList"></div></div>
 </main>
 <a class="support" href="https://wa.me/201044031068?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D9%85%D9%86%20%D9%85%D9%86%D8%B5%D8%A9%20Wolf%20Books%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%A3%D9%84%20%D8%B9%D9%86%20%D8%AD%D8%A7%D8%AC%D8%A9" target="_blank">💬 الدعم</a>
 <div id="loginPage"><div class="loginCard"><h2>أهلا تاني! جاهز للمذاكرة؟</h2>
 <div style="display:flex;gap:8px"><button id="tabLogin">تسجيل الدخول</button>
 <button id="tabSignup" style="background:#e2e8f0;color:#000">إنشاء حساب</button></div>
-<input id="name" placeholder="👤 اسمك" style="display:none">
-<input id="phone" placeholder="📱 رقم الهاتف">
-<input id="pass" type="password" placeholder="🔒 كلمة السر">
+<input id="userName" placeholder="👤 اسمك" style="display:none">
+<input id="phoneIn" placeholder="📱 رقم الهاتف">
+<input id="passIn" type="password" placeholder="🔒 كلمة السر">
 <button id="doLogin">تسجيل الدخول</button>
 <button onclick="loginPage.style.display='none'" style="background:#fff;color:#1464d2">الدخول كزائر</button>
 </div></div>
@@ -96,9 +96,9 @@ if(g.includes('إعدادي'))return['اللغة العربية','اللغة ا�
 if(g=='أولى بكالوريا')return['اللغة العربية','التاريخ المصري','الرياضيات','العلوم المتكاملة','الفلسفة والمنطق','اللغة الإنجليزية','التربية الدينية','اللغة الأجنبية الثانية','البرمجة وعلوم الحاسب'];
 return['اللغة العربية','التاريخ المصري','اللغة الإنجليزية','التربية الدينية','الرياضيات','الفيزياء','الكيمياء','الأحياء','البرمجة والذكاء الاصطناعي','المحاسبة','إدارة الأعمال','الاقتصاد','علم النفس','اللغة الأجنبية الثانية','الجغرافيا','الإحصاء']}
 function btn(t,fn,cls){var b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=fn;return b}
-function drawGrades(){grades.innerHTML='';GRADES.forEach(g=>grades.appendChild(btn(g,()=>{grade=g;subject='الكل';drawGrades();drawSubjects();show();drawExams()},g==grade?'on':'')))}
-function drawSubjects(){subjects.innerHTML='';subjectTitle.textContent='مواد '+grade;
-['الكل'].concat(subjectsOf(grade)).forEach(s=>subjects.appendChild(btn(s=='الكل'?'📚 كل المواد':s,()=>{subject=s;drawSubjects();show();drawExams()},s==subject?'on':'')))}
+function drawGrades(){gradeBox.innerHTML='';GRADES.forEach(g=>gradeBox.appendChild(btn(g,()=>{grade=g;subject='الكل';drawGrades();drawSubjects();show();drawExams()},g==grade?'on':'')))}
+function drawSubjects(){subjectBox.innerHTML='';subjectTitle.textContent='مواد '+grade;
+['الكل'].concat(subjectsOf(grade)).forEach(s=>subjectBox.appendChild(btn(s=='الكل'?'📚 كل المواد':s,()=>{subject=s;drawSubjects();show();drawExams()},s==subject?'on':'')))}
 function showSec(s){secBooks.style.display=s=='books'?'block':'none';secExams.style.display=s=='exams'?'block':'none';secLive.style.display=s=='live'?'block':'none';
 fBooks.className=s=='books'?'on':'';fExams.className=s=='exams'?'on':'';fLive.className=s=='live'?'on':''}
 function toggleBell(){bellBox.style.display=bellBox.style.display=='block'?'none':'block';cartBox.style.display='none';localStorage.setItem('notifSeen',Date.now());drawNotifs()}
@@ -169,16 +169,16 @@ var total=curExam.questions.length;
 await db.collection('examResults').add({phone:myPhone(),examTitle:curExam.title,score:score,total:total,time:Date.now()});
 ping(myPhone()+' جاب '+score+' من '+total);
 examArea.innerHTML='<div class="person">درجتك: <b>'+score+' من '+total+'</b></div>'}
-function setMode(m){mode=m;name.style.display=m=='signup'?'block':'none';doLogin.textContent=m=='signup'?'إنشاء الحساب':'تسجيل الدخول'}
+function setMode(m){mode=m;userName.style.display=m=='signup'?'block':'none';doLogin.textContent=m=='signup'?'إنشاء الحساب':'تسجيل الدخول'}
 tabLogin.onclick=()=>setMode('login');tabSignup.onclick=()=>setMode('signup');
-search.oninput=show;drawGrades();drawSubjects();drawCart();
+searchBox.oninput=show;drawGrades();drawSubjects();drawCart();
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 db=firebase.firestore();presence(null);
 db.collection('notifications').orderBy('time','desc').limit(50).onSnapshot(s=>{notifs=[];s.forEach(d=>notifs.push(d.data()));drawNotifs()});
 db.collection('settings').doc('live').onSnapshot(d=>{liveData=d.exists?d.data():null;renderLive()});
 db.collection('exams').orderBy('time','desc').limit(100).onSnapshot(s=>{exams=[];s.forEach(d=>{var e=d.data();e.id=d.id;exams.push(e)});drawExams()});
 db.collection('books').orderBy('time','desc').limit(100).onSnapshot(s=>{books=[];s.forEach(d=>{var b=d.data();b.id=d.id;books.push(b)});show()},
-e=>count.textContent='مش عارف يوصل: '+e.message);
+e=>countTxt.textContent='مش عارف يوصل: '+e.message);
 firebase.auth().onAuthStateChanged(async u=>{user=u;myBooks=[];admin=false;
 adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='none';
 if(u){presence(myPhone());loginBtn.style.display='none';logoutBtn.style.display='block';loginPage.style.display='none';
@@ -187,11 +187,11 @@ var s=await db.collection('purchases').where('uid','==',u.uid).get();s.forEach(d
 }else{presence(null);loginBtn.style.display='block';logoutBtn.style.display='none'}
 show();renderLive()});
 logoutBtn.onclick=()=>firebase.auth().signOut();
-doLogin.onclick=async()=>{var ph=phone.value.trim().replace(/\s/g,''),pa=pass.value;
+doLogin.onclick=async()=>{var ph=phoneIn.value.trim().replace(/\s/g,''),pa=passIn.value;
 if(ph.length<10)return alert('اكتب رقم هاتف صح');if(pa.length<6)return alert('كلمة السر 6 على الأقل');
-try{if(mode=='signup'){if(!name.value.trim())return alert('اكتب اسمك');
+try{if(mode=='signup'){if(!userName.value.trim())return alert('اكتب اسمك');
 var r=await firebase.auth().createUserWithEmailAndPassword(ph+'@wolfbooks.app',pa);
-await db.collection('users').doc(r.user.uid).set({name:name.value,phone:ph,time:Date.now()});
+await db.collection('users').doc(r.user.uid).set({name:userName.value,phone:ph,time:Date.now()});
 ping('حساب جديد '+ph);alert('حسابك اتعمل')}
 else{await firebase.auth().signInWithEmailAndPassword(ph+'@wolfbooks.app',pa);alert('دخلت خلاص')}
 }catch(e){alert(e.code=='auth/email-already-in-use'?'الرقم ليه حساب، سجل دخول':e.code=='auth/invalid-credential'?'الرقم أو كلمة السر غلط':'مشكلة: '+e.message)}};
@@ -206,8 +206,8 @@ function loadResults(){db.collection('examResults').orderBy('time','desc').limit
 var h='<h4>نتائج الاختبارات</h4>';
 s.forEach(d=>{var r=d.data();h+='<div class="person"><b>'+r.phone+'</b> جاب '+r.score+' من '+r.total+' في '+r.examTitle+'</div>'});
 examResults.innerHTML=h})}
-addBtn.onclick=async()=>{if(!title.value.trim())return alert('اكتب الاسم');addBtn.disabled=true;
-try{var nb={t:title.value,c:cover.value,price:+price.value||0,l:link.value,grade:grade,subject:subject,time:Date.now()},file=pdf.files[0];
+addBtn.onclick=async()=>{if(!bookTitle.value.trim())return alert('اكتب الاسم');addBtn.disabled=true;
+try{var nb={t:bookTitle.value,c:coverIn.value,price:+priceIn.value||0,l:linkIn.value,grade:grade,subject:subject,time:Date.now()},file=pdfIn.files[0];
 if(!file)await db.collection('books').add(nb);
 else{addBtn.textContent='بيقرا الملف...';
 var data=await new Promise(r=>{var f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
@@ -216,6 +216,4 @@ var ref=await db.collection('books').add(nb);
 for(var i=0;i<total;i++){addBtn.textContent='بيرفع حتة '+(i+1)+' من '+total;
 await db.collection('chunks').add({book:ref.id,i:i,d:data.substring(i*size,(i+1)*size)})}}
 await db.collection('notifications').add({text:'📚 جديد: '+nb.t,time:Date.now()});
-title.value=cover.value=price.value=link.value=pdf.value='';alert('اترفع في '+grade+' - '+subject);
-}catch(e){alert('مشكلة: '+e.message)}
-addBtn.disabled=false;addBtn.textContent='➕ 
+bookTitle.value=coverIn.value=priceIn.value=linkIn.value=pdfIn.value='';alert('اترفع في '+grade+' - '+
