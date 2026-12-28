@@ -12,14 +12,14 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 .cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.cats button{width:auto;white-space:nowrap;padding:10px 18px;background:#1e293b;color:#fff}
 .cats button.on{background:#facc15;color:#000}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:15px;margin-top:10px}
-.book{background:#111827;border:1px solid #1e293b;border-radius:18px;overflow:hidden;box-shadow:0 8px 25px #0008}
+.book{background:#111827;border:1px solid #1e293b;border-radius:18px;overflow:hidden}
 .book img{width:100%;height:220px;object-fit:cover;background:#334155}
 .info{padding:12px}.info h3{margin:0 0 6px}.cat{color:#facc15}
 .read{background:#7c3aed;color:#fff;padding:11px;margin-top:8px}
 .fav{background:#1e293b;color:#facc15;padding:11px;margin-top:8px}
 .del{background:#ef4444;color:#fff;margin-top:8px;padding:10px}
 #reader{display:none;position:fixed;inset:0;background:#000;z-index:99}
-#reader iframe{width:100%;height:92%;border:0}#close{height:8%;border-radius:0;background:#ef4444;color:#fff}
+#reader iframe{width:100%;height:92%;border:0}#closeBtn{height:8%;border-radius:0;background:#ef4444;color:#fff}
 </style></head>
 <body>
 <header><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
@@ -37,25 +37,58 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 <input id="search" placeholder="🔍 دور على كتاب">
 <div class="cats" id="cats"></div>
 <div id="list"></div></main>
-<div id="reader"><button id="close">✖ اقفل الكتاب</button><iframe id="frame"></iframe></div>
-<script type="module">
-import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,query,orderBy}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const app=initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
-const db=getFirestore(app);let books=[],admin=false,filter='الكل';
-let favs=JSON.parse(localStorage.getItem('favs')||'[]');
-['الكل','⭐ المفضلة','عام','روايات','دراسة','دين','تاريخ','أطفال'].forEach(c=>{
-let b=document.createElement('button');b.textContent=c;if(c==='الكل')b.className='on';
-b.onclick=()=>{filter=c;document.querySelectorAll('.cats button').forEach(x=>x.classList.remove('on'));b.classList.add('on');show()};
-cats.appendChild(b)});
-loginBtn.onclick=()=>{if(prompt('اكتب كلمة سر صاحب الموقع')==='wolf2026'){admin=true;adminBox.style.display='block';loginBtn.style.display='none';show()}else alert('كلمة السر غلط')};
-addBtn.onclick=async()=>{if(!title.value.trim())return alert('اكتب اسم الكتاب');
-let finalLink=link.value;
-if(pdf.files[0]){if(pdf.files[0].size>700000)return alert('الملف كبير، حط لينكه بدل ما ترفعه');
-finalLink=await new Promise(r=>{let f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(pdf.files[0])})}
-await addDoc(collection(db,'books'),{t:title.value,a:author.value,c:cover.value,cat:cat.value,l:finalLink,time:Date.now()});
-title.value=author.value=cover.value=link.value=pdf.value='';alert('الكتاب اترفع')};
-search.oninput=show;
-close.onclick=()=>{reader.style.display='none';frame.src=''};
-onSnapshot(query(collection(db,'books'),orderBy('time','desc')),s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));show()});
-function show(){count.textContent='عندنا '+books.length+' كتاب في مك. 
+<div id="reader"><button id="closeBtn">✖ اقفل الكتاب</button><iframe id="frame"></iframe></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+var books=[],admin=false,filter='الكل',db=null;
+var favs=JSON.parse(localStorage.getItem('favs')||'[]');
+var $=function(id){return document.getElementById(id)};
+window.onerror=function(m){$('count').textContent='في مشكلة: '+m};
+['الكل','⭐ المفضلة','عام','روايات','دراسة','دين','تاريخ','أطفال'].forEach(function(c){
+var b=document.createElement('button');b.textContent=c;if(c==='الكل')b.className='on';
+b.onclick=function(){filter=c;var all=document.querySelectorAll('.cats button');for(var i=0;i<all.length;i++)all[i].classList.remove('on');b.classList.add('on');show()};
+$('cats').appendChild(b)});
+$('loginBtn').onclick=function(){if(prompt('اكتب كلمة سر صاحب الموقع')==='wolf2026'){admin=true;$('adminBox').style.display='block';$('loginBtn').style.display='none';show()}else alert('كلمة السر غلط')};
+$('search').oninput=show;
+$('closeBtn').onclick=function(){$('reader').style.display='none';$('frame').src=''};
+try{
+firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
+db=firebase.firestore();
+db.collection('books').orderBy('time','desc').onSnapshot(function(s){
+books=[];s.forEach(function(d){var b=d.data();b.id=d.id;books.push(b)});show();
+},function(e){$('count').textContent='مش عارف يوصل للكتب: '+e.message});
+}catch(e){$('count').textContent='في مشكلة: '+e.message}
+$('addBtn').onclick=function(){
+if(!$('title').value.trim())return alert('اكتب اسم الكتاب');
+var send=function(finalLink){
+db.collection('books').add({t:$('title').value,a:$('author').value,c:$('cover').value,cat:$('cat').value,l:finalLink,time:Date.now()}).then(function(){
+$('title').value=$('author').value=$('cover').value=$('link').value=$('pdf').value='';alert('الكتاب اترفع')})};
+var file=$('pdf').files[0];
+if(file){if(file.size>700000)return alert('الملف كبير، حط لينكه بدل ما ترفعه');
+var f=new FileReader();f.onload=function(){send(f.result)};f.readAsDataURL(file)}
+else send($('link').value)};
+function show(){
+$('count').textContent='عندنا '+books.length+' كتاب في مكتبة الذئب';
+var list=$('list');list.innerHTML='';
+books.forEach(function(b){
+if(b.t.indexOf($('search').value)===-1)return;
+if(filter==='⭐ المفضلة'&&favs.indexOf(b.id)===-1)return;
+if(filter!=='الكل'&&filter!=='⭐ المفضلة'&&(b.cat||'عام')!==filter)return;
+var d=document.createElement('div');d.className='book';
+var img=document.createElement('img');img.src=b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg';d.appendChild(img);
+var info=document.createElement('div');info.className='info';
+var h=document.createElement('h3');h.textContent=b.t;info.appendChild(h);
+var p=document.createElement('p');p.textContent=b.a||'مش معروف';info.appendChild(p);
+var c=document.createElement('p');c.className='cat';c.textContent=b.cat||'عام';info.appendChild(c);
+if(b.l){var r=document.createElement('button');r.className='read';r.textContent='📖 اقرا الكتاب';
+r.onclick=function(){if(b.l.length>1000||b.l.endsWith('.pdf')){$('frame').src=b.l;$('reader').style.display='block'}else window.open(b.l,'_blank')};
+info.appendChild(r)}
+var f=document.createElement('button');f.className='fav';
+f.textContent=favs.indexOf(b.id)>-1?'⭐ في المفضلة':'☆ ضيف للمفضلة';
+f.onclick=function(){if(favs.indexOf(b.id)>-1)favs=favs.filter(function(x){return x!==b.id});else favs.push(b.id);localStorage.setItem('favs',JSON.stringify(favs));show()};
+info.appendChild(f);
+if(admin){var x=document.createElement('button');x.className='del';x.textContent='امسح';
+x.onclick=function(){db.collection('books').doc(b.id).delete()};info.appendChild(x)}
+d.appendChild(info);list.appendChild(d)})}
+</script></body></html>
