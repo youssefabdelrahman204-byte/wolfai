@@ -17,6 +17,8 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 <input id="cover" placeholder="لينك صورة الغلاف">
 <select id="cat"><option>عام</option><option>روايات</option><option>دراسة</option><option>دين</option><option>تاريخ</option><option>أطفال</option></select>
 <input id="link" placeholder="لينك الكتاب للقراءة">
+<p>أو اختار ملف PDF من موبايلك:</p>
+<input id="pdf" type="file" accept="application/pdf">
 <button id="addBtn">➕ ارفع الكتاب</button></div>
 <input id="search" placeholder="🔍 دور على كتاب">
 <div id="list"></div></main>
@@ -27,8 +29,11 @@ const app=initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDo
 const db=getFirestore(app);let books=[],admin=false;
 loginBtn.onclick=()=>{if(prompt('اكتب كلمة سر صاحب الموقع')==='wolf2026'){admin=true;adminBox.style.display='block';loginBtn.style.display='none';show()}else alert('كلمة السر غلط')};
 addBtn.onclick=async()=>{if(!title.value.trim())return alert('اكتب اسم الكتاب');
-await addDoc(collection(db,'books'),{t:title.value,a:author.value,c:cover.value,cat:cat.value,l:link.value,time:Date.now()});
-title.value=author.value=cover.value=link.value='';alert('الكتاب اترفع وظهر لكل الناس')};
+let finalLink=link.value;
+if(pdf.files[0]){if(pdf.files[0].size>700000)return alert('الملف كبير، حط لينكه بدل ما ترفعه');
+finalLink=await new Promise(r=>{let f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(pdf.files[0])})}
+await addDoc(collection(db,'books'),{t:title.value,a:author.value,c:cover.value,cat:cat.value,l:finalLink,time:Date.now()});
+title.value=author.value=cover.value=link.value=pdf.value='';alert('الكتاب اترفع وظهر لكل الناس')};
 search.oninput=show;
 onSnapshot(query(collection(db,'books'),orderBy('time','desc')),s=>{books=s.docs.map(d=>({id:d.id,...d.data()}));show()});
 function show(){count.textContent='عندنا '+books.length+' كتاب';list.innerHTML='';
