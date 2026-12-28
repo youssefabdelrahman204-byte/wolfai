@@ -54,7 +54,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <body>
 <div class="top">
 <button class="menu" onclick="document.getElementById('cats').scrollIntoView()">☰</button>
-<button class="bell" id="bellBtn">🔔<span class="badge" id="bellBadge">0</span></button>
+<button class="bell" id="bellBtn" onclick="document.getElementById('loginPage').style.display='block'">🔔<span class="badge" id="bellBadge">0</span></button>
 <input id="search" placeholder="ابحث هنا 🔍">
 <img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 </div>
@@ -65,7 +65,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <h3>أهلا بيك في Wolf Books 🐺</h3><p id="count">بيحمل الكتب...</p></div>
 <div class="stat teal"><b id="favCount">0</b><h3>📚 كتب محفوظة</h3><p>الكتب اللي حفظتها علشان ترجع لها بسرعة.</p></div>
 <div class="stat"><b class="green" id="totalCount">0</b><h3>💡 كتب حالية</h3><p>كل الكتب الموجودة في المنصة دلوقتي.</p></div>
-<button id="loginBtn">👤 تسجيل الدخول / إنشاء حساب</button>
+<button id="loginBtn" onclick="document.getElementById('loginPage').style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn">تسجيل الخروج</button>
 <div id="ordersBox">
 <h3>👑 لوحة صاحب المنصة</h3>
@@ -107,14 +107,14 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <input id="phone" placeholder="📱 رقم الهاتف" inputmode="tel">
 <input id="pass" type="password" placeholder="🔒 كلمة السر (6 حروف أو أرقام على الأقل)">
 <button id="doLogin">تسجيل الدخول</button>
-<button class="guest" id="guestBtn">الدخول كزائر</button>
+<button class="guest" id="guestBtn" onclick="document.getElementById('loginPage').style.display='none'">الدخول كزائر</button>
 </div></div>
 <script>
 var OWNER='01044031068';
 var books=[],admin=false,filter='الكل',db=null,mode='login',currentUser=null,myBooks=[];
 var chatUid=null,chatPhone='',unsubChat=null;
 var orderCount=0,msgCount=0;
-var favs=JSON.parse(localStorage.getItem('favs')||'[]');
+var favs=[];try{favs=JSON.parse(localStorage.getItem('favs')||'[]')}catch(e){favs=[]}
 var $=function(id){return document.getElementById(id)};
 window.onerror=function(m){$('count').textContent='في مشكلة: '+m};
 function pingOwner(text){
@@ -122,7 +122,6 @@ fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{
 method:'POST',body:text,
 headers:{'Title':'Wolf Books','Priority':'high','Tags':'wolf'}
 }).catch(function(){})}
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
 var installEvent=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;$('installBtn').style.display='block'});
 $('installBtn').onclick=function(){if(installEvent)installEvent.prompt()};
@@ -131,11 +130,6 @@ var total=orderCount+msgCount;
 var b=$('bellBadge');
 b.textContent=total;
 b.style.display=total>0?'block':'none'}
-$('bellBtn').onclick=function(){
-if(admin){$('ordersBox').scrollIntoView();
-alert('عندك '+orderCount+' طلب شراء مستني، و'+msgCount+' رسالة من الناس')}
-else if(currentUser){$('supportBtn').click()}
-else{$('loginPage').style.display='block'}};
 function setMode(m){mode=m;
 $('tabLogin').className=m==='login'?'on':'';
 $('tabSignup').className=m==='signup'?'on':'';
@@ -144,8 +138,6 @@ $('doLogin').textContent=m==='signup'?'إنشاء الحساب':'تسجيل ال
 $('loginTitle').textContent=m==='signup'?'اعمل حسابك في Wolf Books':'أهلا تاني! جاهز للمذاكرة؟'}
 $('tabLogin').onclick=function(){setMode('login')};
 $('tabSignup').onclick=function(){setMode('signup')};
-$('loginBtn').onclick=function(){$('loginPage').style.display='block'};
-$('guestBtn').onclick=function(){$('loginPage').style.display='none'};
 ['الكل','⭐ المفضلة','عام','أبحاث','روايات','دراسة','دين','تاريخ','أطفال'].forEach(function(c){
 var b=document.createElement('button');b.textContent=c;if(c==='الكل')b.className='on';
 b.onclick=function(){filter=c;var all=document.querySelectorAll('.cats button');for(var i=0;i<all.length;i++)all[i].classList.remove('on');b.classList.add('on');show()};
@@ -209,6 +201,11 @@ function initFirebase(){
 try{
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 db=firebase.firestore();
+$('bellBtn').onclick=function(){
+if(admin){$('ordersBox').scrollIntoView();
+alert('عندك '+orderCount+' طلب شراء مستني، و'+msgCount+' رسالة من الناس')}
+else if(currentUser){$('supportBtn').click()}
+else{$('loginPage').style.display='block'}};
 db.collection('books').orderBy('time','desc').limit(100).onSnapshot(function(s){
 books=[];s.forEach(function(d){var b=d.data();b.id=d.id;books.push(b)});show();
 },function(e){$('count').textContent='مش عارف يوصل للكتب: '+e.message});
@@ -339,4 +336,4 @@ var img=document.createElement('img');img.loading='lazy';
 img.src=b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg';d.appendChild(img);
 var h=document.createElement('h3');h.textContent=b.t;d.appendChild(h);
 var p=document.createElement('p');p.textContent=(b.a||'مش معروف')+' 🤎';d.appendChild(p);
-var c=document.createElement('p');
+var c=document.cre
