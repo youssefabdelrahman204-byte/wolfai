@@ -18,7 +18,7 @@ function start(){
   sec.style.display=s=='research'?'block':'none';
   b.className=s=='research'?'on':'';
   if(s=='research'){secBooks.style.display=secExams.style.display=secLive.style.display='none';
-   fBooks.className=fExams.className=fLive.className=''}
+   fBooks.className=fExams.className=fLive.className='';draw()}
   else old(s)};
  b.onclick=function(){showSec('research')};
  setInterval(function(){document.getElementById('researchAdmin').style.display=window.admin?'block':'none'},1000);
@@ -42,9 +42,12 @@ function start(){
    alert('البحث اترفع وظهر لكل الناس ✅');
   }catch(e){alert('حصلت مشكلة: '+e.message)}
   btn.disabled=false;btn.textContent='➕ ارفع البحث'};
- db.collection('books').where('type','==','research').onSnapshot(function(s){
-  var list=document.getElementById('researchList');list.innerHTML=s.empty?'مفيش أبحاث لسه هنا':'';
-  s.forEach(function(d){var r=d.data();
+ var lastSnap=null,lastKey='';
+ function draw(){
+  if(!lastSnap)return;
+  var list=document.getElementById('researchList');
+  list.innerHTML=lastSnap.empty?'مفيش أبحاث لسه هنا':'';
+  lastSnap.forEach(function(d){var r=d.data();
    if(r.grade&&r.grade!=grade)return;
    var div=document.createElement('div');div.className='person';
    div.innerHTML='<b>🔬 '+r.t+'</b><br>'+(r.price?r.price+' جنيه':'مجاني');
@@ -80,7 +83,13 @@ function start(){
      db.collection('books').doc(d.id).delete()};
     div.appendChild(del);
    }
-   list.appendChild(div)})});
+   list.appendChild(div)})}
+ db.collection('books').where('type','==','research').onSnapshot(function(s){
+  lastSnap=s;draw()});
+ setInterval(function(){
+  var key=(window.admin?'1':'0')+'|'+grade+'|'+(window.myBooks||[]).join(',');
+  if(key!=lastKey){lastKey=key;draw()}
+ },1000);
 }
 start();
 })();
