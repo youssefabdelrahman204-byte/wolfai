@@ -20,9 +20,11 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 .teal{background:#0ea5c6;color:#fff}.teal p{color:#e0f7ff}.green{color:#16a34a}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:10px 0}.cats button{width:auto;white-space:nowrap;padding:10px 18px;background:#fff;color:#0f172a;border:1px solid #cbd5e1}
 .cats button.on{background:#1464d2;color:#fff}
-#adminBox,#ordersBox{display:none;background:#fff;padding:15px;border-radius:18px;margin:12px 0;border:2px solid #38bdf8}
+#adminBox,#ordersBox,#presenceBox{display:none;background:#fff;padding:15px;border-radius:18px;margin:12px 0;border:2px solid #38bdf8}
 .order{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin:10px 0}
 .order button{background:#16a34a;margin-top:8px}
+.person{border-radius:14px;padding:12px;margin:10px 0;background:#f0fdf4;border:1px solid #bbf7d0}
+.person.off{background:#f8fafc;border-color:#e2e8f0;color:#64748b}
 .book{background:#fff;border:2px solid #38bdf8;border-radius:22px;overflow:hidden;margin:16px 0;padding:14px}
 .book img{width:100%;height:240px;object-fit:cover;border-radius:16px;background:#334155}
 .book h3{color:#1464d2;font-size:24px;margin:12px 0 4px}.book p{color:#64748b}
@@ -56,6 +58,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <div class="stat"><b class="green" id="totalCount">0</b><h3>💡 كتب حالية</h3><p>كل الكتب الموجودة في المنصة دلوقتي.</p></div>
 <button id="loginBtn" onclick="document.getElementById('loginPage').style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn">تسجيل الخروج</button>
+<div id="presenceBox"><h3>👀 جهاز الاستشعار</h3><p id="presenceCount">بيحمل...</p><div id="presenceList"></div></div>
 <div id="ordersBox"><h3>💰 طلبات الشراء</h3><div id="orders">مفيش طلبات لسه</div></div>
 <div id="adminBox"><h3>ضيف كورس أو كتاب أو بحث جديد</h3>
 <input id="title" placeholder="اسم الكتاب أو البحث"><input id="author" placeholder="اسم المؤلف">
@@ -100,6 +103,35 @@ fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{
 method:'POST',body:text,
 headers:{'Title':'Wolf Books','Priority':'high','Tags':'wolf'}
 }).catch(function(){})}
+var sessionId='guest-'+Math.random().toString(36).slice(2)+Date.now();
+var presenceTimer=null,presenceId=null,enteredAt=Date.now();
+function startPresence(phone){
+if(!db)return;
+presenceId=phone||sessionId;enteredAt=Date.now();
+var send=function(){
+db.collection('presence').doc(presenceId).set({
+phone:phone||'زائر',online:true,enteredAt:enteredAt,lastSeen:Date.now()
+},{merge:true}).catch(function(){})};
+send();
+if(presenceTimer)clearInterval(presenceTimer);
+presenceTimer=setInterval(send,20000);
+}
+window.addEventListener('beforeunload',function(){
+if(db&&presenceId)db.collection('presence').doc(presenceId).set({online:false,lastSeen:Date.now()},{merge:true});
+});
+function loadPresence(){
+db.collection('presence').orderBy('lastSeen','desc').limit(100).onSnapshot(function(s){
+var now=Date.now(),on=0,off=0,html='';
+s.forEach(function(d){
+var p=d.data();
+var isOn=p.online&&now-p.lastSeen<70000;
+if(isOn)on++;else off++;
+html+='<div class="person'+(isOn?'':' off')+'">'+(isOn?'🟢 شغال دلوقتي':'⚪ خرج')+'<br><b>'+p.phone+'</b><br>دخل: '+new Date(p.enteredAt||p.lastSeen).toLocaleString('ar-EG')+'<br>آخر ظهور: '+new Date(p.lastSeen).toLocaleString('ar-EG')+'</div>';
+});
+$('presenceCount').textContent='🟢 شغالين دلوقتي: '+on+' | ⚪ مش شغالين: '+off;
+$('presenceList').innerHTML=html||'مفيش حد لسه';
+},function(e){$('presenceCount').textContent='مش عارف يقرا الحضور: '+e.message});
+}
 var installEvent=null;
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;$('installBtn').style.display='block'});
 $('installBtn').onclick=function(){if(installEvent)installEvent.prompt()};
@@ -122,6 +154,7 @@ if(books.length)show();
 try{
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 db=firebase.firestore();
+startPresence(null);
 db.collection('books').orderBy('time','desc').limit(100).get().then(function(s){
 books=[];s.forEach(function(d){var b=d.data();b.id=d.id;books.push(b)});
 try{localStorage.setItem('booksCache',JSON.stringify(books))}catch(e){}
@@ -131,8 +164,10 @@ firebase.auth().onAuthStateChanged(async function(user){
 currentUser=user;myBooks=[];admin=false;
 $('adminBox').style.display='none';
 $('ordersBox').style.display='none';
+$('presenceBox').style.display='none';
 if(user){
 var phone=user.email.split('@')[0];
+startPresence(phone);
 $('banner').textContent='🐺 أهلا بيك، '+phone;
 $('loginBtn').style.display='none';
 $('logoutBtn').style.display='block';
@@ -141,7 +176,8 @@ if(phone===OWNER){
 admin=true;
 $('adminBox').style.display='block';
 $('ordersBox').style.display='block';
-loadOrders();
+$('presenceBox').style.display='block';
+loadOrders();loadPresence();
 }
 try{
 var s=await db.collection('purchases').where('uid','==',user.uid).get();
@@ -149,6 +185,7 @@ s.forEach(function(d){myBooks.push(d.data().book)});
 }catch(e){}
 show();
 }else{
+startPresence(null);
 $('banner').textContent='🔔 Wolf Books كما لم تشاهدها من قبل...';
 $('loginBtn').style.display='block';
 $('logoutBtn').style.display='none';show();
