@@ -23,6 +23,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 #adminBox,#ordersBox,#presenceBox{display:none;background:#fff;padding:15px;border-radius:18px;margin:12px 0;border:2px solid #38bdf8}
 .order{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin:10px 0}
 .order button{background:#16a34a;margin-top:8px}
+.groupHead{background:#1464d2;color:#fff;border-radius:14px;padding:12px;margin:16px 0 4px;font-weight:bold}
 .person{border-radius:14px;padding:12px;margin:10px 0;background:#f0fdf4;border:1px solid #bbf7d0}
 .person.off{background:#f8fafc;border-color:#e2e8f0;color:#64748b}
 .book{background:#fff;border:2px solid #38bdf8;border-radius:22px;overflow:hidden;margin:16px 0;padding:14px}
@@ -59,7 +60,7 @@ input,select{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;borde
 <button id="loginBtn" onclick="document.getElementById('loginPage').style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn">تسجيل الخروج</button>
 <div id="presenceBox"><h3>👀 جهاز الاستشعار</h3><p id="presenceCount">بيحمل...</p><div id="presenceList"></div></div>
-<div id="ordersBox"><h3>💰 طلبات الشراء</h3><div id="orders">مفيش طلبات لسه</div></div>
+<div id="ordersBox"><h3>💰 طلبات الشراء <span id="ordersCount"></span></h3><div id="orders">مفيش طلبات لسه</div></div>
 <div id="adminBox"><h3>ضيف كورس أو كتاب أو بحث جديد</h3>
 <input id="title" placeholder="اسم الكتاب أو البحث"><input id="author" placeholder="اسم المؤلف">
 <input id="cover" placeholder="لينك صورة الغلاف">
@@ -226,17 +227,36 @@ alert('طلبك وصل. أول ما صاحب المنصة يتأكد من الت
 function loadOrders(){
 db.collection('orders').where('status','==','pending').onSnapshot(function(s){
 var box=$('orders');box.innerHTML='';
-if(s.empty){box.textContent='مفيش طلبات مستنية';return}
-s.forEach(function(d){
-var o=d.data();
+var all=[];
+s.forEach(function(d){var o=d.data();o.id=d.id;all.push(o)});
+all.sort(function(a,b){return b.time-a.time});
+$('ordersCount').textContent=all.length?'('+all.length+' طلب مستني)':'';
+if(!all.length){box.textContent='مفيش طلبات مستنية';return}
+var groups={};
+all.forEach(function(o){
+if(!groups[o.phone])groups[o.phone]=[];
+groups[o.phone].push(o);
+});
+Object.keys(groups).forEach(function(phone){
+var list=groups[phone];
+var total=0;list.forEach(function(o){total+=Number(o.price||0)});
+var head=document.createElement('div');head.className='groupHead';
+head.textContent=list.length>1
+?'📬 الرقم '+phone+' طالب '+list.length+' حاجات في نفس الوقت، مجموعهم '+total+' جنيه'
+:'📬 الرقم '+phone+' طالب حاجة واحدة بـ '+total+' جنيه';
+box.appendChild(head);
+list.forEach(function(o,index){
 var div=document.createElement('div');div.className='order';
-div.innerHTML='<b>'+o.title+'</b><br>رقم المشتري: '+o.phone+'<br>المبلغ: '+o.price+' جنيه<br>اتأكد من رسالة فودافون كاش قبل ما تفتحله';
-var btn=document.createElement('button');btn.textContent='✅ الفلوس وصلت محفظتي، افتحله الكتاب';
+div.innerHTML='<b>'+(index+1)+'. '+o.title+'</b><br>رقم المشتري: '+o.phone+'<br>المبلغ: '+o.price+' جنيه<br>طلبها: '+new Date(o.time).toLocaleString('ar-EG')+'<br>اتأكد من رسالة فودافون كاش قبل ما تفتحله';
+var btn=document.createElement('button');btn.textContent='✅ الفلوس وصلت محفظتي، افتحله دي بس';
 btn.onclick=async function(){
 await db.collection('purchases').add({uid:o.uid,phone:o.phone,book:o.book,title:o.title,time:Date.now()});
-await db.collection('orders').doc(d.id).update({status:'done'});
-alert('الكتاب اتفتح للمشتري')};
-div.appendChild(btn);box.appendChild(div)})})}
+await db.collection('orders').doc(o.id).update({status:'done'});
+alert('اتفتحت للمشتري: '+o.title)};
+div.appendChild(btn);box.appendChild(div);
+});
+});
+})}
 $('addBtn').onclick=async function(){
 if(!$('title').value.trim())return alert('اكتب اسم الكتاب');
 var btn=$('addBtn');btn.disabled=true;
@@ -315,10 +335,4 @@ if(admin){var x=document.createElement('button');x.className='del';x.textContent
 x.onclick=async function(){
 var s=await db.collection('chunks').where('book','==',b.id).get();
 s.forEach(function(doc){doc.ref.delete()});
-await db.collection('books').doc(b.id).delete();
-books=books.filter(function(y){return y.id!==b.id});
-try{localStorage.setItem('booksCache',JSON.stringify(books))}catch(e){}
-show()};
-d.appendChild(x)}
-list.appendChild(d)})}
-</script></body></html>
+await db.collection('books').doc(b
