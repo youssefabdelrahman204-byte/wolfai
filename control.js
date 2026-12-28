@@ -1,6 +1,8 @@
 (function(){
 function start(){
  if(!window.db)return setTimeout(start,500);
+ var sup=document.querySelector('.support');
+ if(sup)sup.href='https://wa.me/201044031068?text='+encodeURIComponent('السلام عليكم، أنا من منصة Wolf Books وعايز أسأل عن حاجة');
  var box=document.createElement('div');
  box.className='box';box.id='controlBox';box.style.display='none';
  box.style.borderColor='red';
