@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wolf Books | Silent Storm</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#020617">
 <link rel="icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <link rel="apple-touch-icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <style>*{box-sizing:border-box}body{font-family:Arial;background:#020617;color:#fff;margin:0}
@@ -27,6 +29,7 @@ button{width:100%;padding:14px;border:0;border-radius:14px;background:#facc15;fo
 <header><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <h1>🐺 WOLF BOOKS</h1><p class="storm">Silent Storm</p><p id="count">بيحمل الكتب...</p></header>
 <main>
+<button id="installBtn" style="display:none;margin-bottom:10px">📲 ثبت التطبيق على موبايلك</button>
 <button id="loginBtn">🔐 دخول صاحب الموقع</button>
 <div id="adminBox"><h3>ضيف كتاب جديد</h3>
 <input id="title" placeholder="اسم الكتاب"><input id="author" placeholder="اسم المؤلف">
@@ -47,6 +50,10 @@ var books=[],admin=false,filter='الكل',db=null;
 var favs=JSON.parse(localStorage.getItem('favs')||'[]');
 var $=function(id){return document.getElementById(id)};
 window.onerror=function(m){$('count').textContent='في مشكلة: '+m};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+var installEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();installEvent=e;$('installBtn').style.display='block'});
+$('installBtn').onclick=function(){if(installEvent)installEvent.prompt()};
 ['الكل','⭐ المفضلة','عام','روايات','دراسة','دين','تاريخ','أطفال'].forEach(function(c){
 var b=document.createElement('button');b.textContent=c;if(c==='الكل')b.className='on';
 b.onclick=function(){filter=c;var all=document.querySelectorAll('.cats button');for(var i=0;i<all.length;i++)all[i].classList.remove('on');b.classList.add('on');show()};
