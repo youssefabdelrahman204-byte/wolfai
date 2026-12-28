@@ -17,7 +17,7 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 .subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .subjects button{background:#fff;color:#000;border:2px solid #58b368;padding:18px 6px}
 .folders{display:flex;gap:10px}.folders button{flex:1;background:#fff;color:#000;border:2px solid #cbd5e1;padding:18px 6px}
-#adminBox,#examAdmin,#liveAdmin,#ordersBox{display:none}
+#adminBox,#examAdmin,#liveAdmin,#ordersBox,#sensorBox{display:none}
 .qbox,.person{background:#fff7ed;border-radius:14px;padding:12px;margin:10px 0}
 .qbox label{display:block;padding:8px}
 #liveFrame{width:100%;height:500px;border:0;display:none;background:#000}
@@ -33,6 +33,10 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <p id="count">بيحمل...</p></div>
 <button id="loginBtn" onclick="loginPage.style.display='block'">👤 تسجيل الدخول / إنشاء حساب</button>
 <button id="logoutBtn" style="display:none;background:#fff;color:red">تسجيل الخروج</button>
+<div class="box" id="sensorBox" style="border-color:#f59e0b">
+<h3>👀 جهاز الاستشعار</h3>
+<p id="usersCount">بيحمل المسجلين...</p><div id="usersList"></div>
+<p id="presenceCount"></p><div id="presenceList"></div></div>
 <div class="folders">
 <button id="fBooks" class="on" onclick="showSec('books')">📚 الكتب</button>
 <button id="fExams" onclick="showSec('exams')">📝 الاختبارات</button>
@@ -63,9 +67,9 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <input id="search" placeholder="ابحث هنا 🔍"><div id="list"></div>
 </div>
 </main>
-<a class="support" href="https://wa.me/201044031068" target="_blank">💬 الدعم</a>
+<a class="support" href="https://wa.me/201044031068?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D9%85%D9%86%20%D9%85%D9%86%D8%B5%D8%A9%20Wolf%20Books%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B3%D8%A3%D9%84%20%D8%B9%D9%86%20%D8%AD%D8%A7%D8%AC%D8%A9" target="_blank">💬 الدعم</a>
 <div id="loginPage"><div class="loginCard">
-<h2 id="loginTitle">أهلا تاني! جاهز للمذاكرة؟</h2>
+<h2>أهلا تاني! جاهز للمذاكرة؟</h2>
 <div style="display:flex;gap:8px"><button id="tabLogin">تسجيل الدخول</button>
 <button id="tabSignup" style="background:#e2e8f0;color:#000">إنشاء حساب</button></div>
 <input id="name" placeholder="👤 اسمك" style="display:none">
@@ -103,6 +107,23 @@ fBooks.className=s=='books'?'on':'';fExams.className=s=='exams'?'on':'';
 fLive.className=s=='live'?'on':''}
 function myPhone(){return user?user.email.split('@')[0]:'زائر'}
 function ping(t){fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{method:'POST',body:t,headers:{Title:'Wolf Books',Priority:'high'}}).catch(()=>{})}
+var sid='guest-'+Math.random().toString(36).slice(2)+Date.now(),pTimer,pId,entered=Date.now();
+function presence(phone){if(!db)return;pId=phone||sid;entered=Date.now();
+var send=()=>db.collection('presence').doc(pId).set({phone:phone||'زائر',online:true,enteredAt:entered,lastSeen:Date.now()},{merge:true}).catch(()=>{});
+send();clearInterval(pTimer);pTimer=setInterval(send,20000)}
+function loadSensor(){
+db.collection('users').orderBy('time','desc').limit(200).onSnapshot(s=>{
+usersCount.innerHTML='<b>👥 المسجلين في المنصة: '+s.size+'</b>';
+var h='';s.forEach(d=>{var u=d.data();
+h+='<div class="person">👤 <b>'+(u.name||'من غير اسم')+'</b><br>📱 '+u.phone+'<br>سجل: '+new Date(u.time).toLocaleString('ar-EG')+'</div>'});
+usersList.innerHTML=h||'مفيش حد سجل لسه'},
+e=>usersCount.textContent='مش عارف يقرا المسجلين: '+e.message);
+db.collection('presence').orderBy('lastSeen','desc').limit(100).onSnapshot(s=>{
+var on=0,off=0,h='',now=Date.now();
+s.forEach(d=>{var p=d.data(),is=p.online&&now-p.lastSeen<70000;is?on++:off++;
+h+='<div class="person">'+(is?'🟢 شغال دلوقتي':'⚪ خرج')+'<br><b>'+p.phone+'</b><br>دخل: '+new Date(p.enteredAt||p.lastSeen).toLocaleString('ar-EG')+'<br>آخر ظهور: '+new Date(p.lastSeen).toLocaleString('ar-EG')+'</div>'});
+presenceCount.innerHTML='<b>🟢 شغالين دلوقتي: '+on+' | ⚪ مش شغالين: '+off+'</b>';
+presenceList.innerHTML=h})}
 function renderLive(){
 if(!liveData||!liveData.active){liveArea.textContent='مفيش لايف دلوقتي';liveFrame.style.display='none';liveFrame.src='';return}
 var paid=!liveData.price||admin||myBooks.includes('live-'+liveData.room);
@@ -149,7 +170,7 @@ doLogin.textContent=m=='signup'?'إنشاء الحساب':'تسجيل الدخو
 tabLogin.onclick=()=>setMode('login');tabSignup.onclick=()=>setMode('signup');
 search.oninput=show;drawGrades();drawSubjects();
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
-db=firebase.firestore();
+db=firebase.firestore();presence(null);
 db.collection('settings').doc('live').onSnapshot(d=>{liveData=d.exists?d.data():null;renderLive()});
 db.collection('exams').orderBy('time','desc').limit(100).onSnapshot(s=>{
 exams=[];s.forEach(d=>{var e=d.data();e.id=d.id;exams.push(e)});drawExams()});
@@ -158,12 +179,12 @@ books=[];s.forEach(d=>{var b=d.data();b.id=d.id;books.push(b)});show()},
 e=>count.textContent='مش عارف يوصل: '+e.message);
 firebase.auth().onAuthStateChanged(async u=>{
 user=u;myBooks=[];admin=false;
-adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display='none';
-if(u){loginBtn.style.display='none';logoutBtn.style.display='block';loginPage.style.display='none';
-if(myPhone()==OWNER){admin=true;adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display='block';loadOrders();loadResults()}
+adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='none';
+if(u){presence(myPhone());loginBtn.style.display='none';logoutBtn.style.display='block';loginPage.style.display='none';
+if(myPhone()==OWNER){admin=true;adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='block';loadOrders();loadResults();loadSensor()}
 var s=await db.collection('purchases').where('uid','==',u.uid).get();
 s.forEach(d=>myBooks.push(d.data().book));
-}else{loginBtn.style.display='block';logoutBtn.style.display='none'}
+}else{presence(null);loginBtn.style.display='block';logoutBtn.style.display='none'}
 show();renderLive()});
 logoutBtn.onclick=()=>firebase.auth().signOut();
 doLogin.onclick=async()=>{
