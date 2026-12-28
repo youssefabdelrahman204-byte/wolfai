@@ -279,15 +279,13 @@ if(owned&&(b.l||b.chunks)){btn.textContent='الدخول';btn.onclick=()=>openBo
 else if(!owned){btn.textContent='🛒 اشتري بـ '+b.price+' جنيه';btn.style.background='#16a34a';btn.onclick=()=>buyBook(b)}
 else btn.style.display='none';
 d.appendChild(btn);
-if(admin){
-var ed=document.createElement('button');ed.textContent='✏️ عدل';ed.style.background='#f59e0b';
-ed.onclick=async()=>{
-var nt=prompt('اسم الكتاب',b.t);if(nt===null)return;
-var np=prompt('السعر',b.price);if(np===null)return;
-var nc=prompt('لينك صورة الغلاف',b.c||'');if(nc===null)return;
-var nl=prompt('لينك الكتاب أو الفيديو، سيبه فاضي لو PDF مرفوع',b.l||'');if(nl===null)return;
-await db.collection('books').doc(b.id).update({t:nt,price:+np||0,c:nc,l:nl});
-alert('اتعدل خلاص ✅')};
-d.appendChild(ed);
-var x=document.createElement('button');x.textContent='امسح';x.style.background='red';
-x.onclick=async()=>{if(!confi
+if(admin){var x=document.createElement('button');x.textContent='امسح';x.style.background='red';
+x.onclick=async()=>{var s=await db.collection('chunks').where('book','==',b.id).get();
+s.forEach(doc=>doc.ref.delete());db.collection('books').doc(b.id).delete()};
+d.appendChild(x)}
+list.appendChild(d)})}
+</script>
+<script src="cart.js"></script>
+<script src="research.js"></script>
+<script src="control.js"></script>
+</body></html>
