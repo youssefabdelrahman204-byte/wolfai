@@ -4,8 +4,11 @@
 <link rel="icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;margin:0;padding-bottom:80px}
-.top{background:linear-gradient(135deg,#58b368,#1464d2);color:#fff;text-align:center;padding:20px;font-weight:bold;font-size:22px}
+.top{background:linear-gradient(135deg,#58b368,#1464d2);color:#fff;text-align:center;padding:20px;font-weight:bold;font-size:22px;position:relative}
 .top img{width:70px;height:70px;border-radius:50%;object-fit:cover}
+.icons{position:absolute;top:14px;left:14px;display:flex;gap:8px}
+.icons button{width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;position:relative;padding:0}
+.badge{position:absolute;top:-4px;left:-4px;background:red;color:#fff;border-radius:50%;min-width:24px;height:24px;font-size:14px;line-height:24px;display:none}
 main{max-width:900px;margin:auto;padding:14px}
 button{width:100%;padding:14px;border:0;border-radius:14px;background:#1464d2;color:#fff;font-weight:bold;font-size:16px;margin:5px 0}
 input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;border-radius:14px;font-size:16px;font-family:Arial}
@@ -17,7 +20,7 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 .subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .subjects button{background:#fff;color:#000;border:2px solid #58b368;padding:18px 6px}
 .folders{display:flex;gap:10px}.folders button{flex:1;background:#fff;color:#000;border:2px solid #cbd5e1;padding:18px 6px}
-#adminBox,#examAdmin,#liveAdmin,#ordersBox,#sensorBox{display:none}
+#adminBox,#examAdmin,#liveAdmin,#ordersBox,#sensorBox,#bellBox,#cartBox{display:none}
 .qbox,.person{background:#fff7ed;border-radius:14px;padding:12px;margin:10px 0}
 .qbox label{display:block;padding:8px}
 #liveFrame{width:100%;height:500px;border:0;display:none;background:#000}
@@ -25,9 +28,18 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 #loginPage{display:none;position:fixed;inset:0;background:#eef2f7;z-index:50;padding:16px}
 .loginCard{background:#fff;border-radius:24px;padding:24px;max-width:500px;margin:20px auto;text-align:center}
 </style></head><body>
-<div class="top"><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
+<div class="top">
+<div class="icons">
+<button onclick="toggleBell()">🔔<span class="badge" id="bellBadge">0</span></button>
+<button onclick="toggleCart()">🛒<span class="badge" id="cartBadge">0</span></button>
+</div>
+<img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
 🎓 منصة Wolf Books التعليمية 🐺<br><small>ابتدائي • إعدادي • بكالوريا 2027</small></div>
 <main>
+<div class="box" id="bellBox" style="border-color:#f59e0b"><h3>🔔 الإشعارات</h3><div id="notifList">مفيش إشعارات</div></div>
+<div class="box" id="cartBox" style="border-color:#16a34a"><h3>🛒 سلة الشراء</h3>
+<div id="cartList"></div><p id="cartTotal"></p>
+<button onclick="checkout()" style="background:#16a34a">✅ اشتري اللي في السلة</button></div>
 <div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="grades"></div>
 <h3 id="subjectTitle"></h3><div class="subjects" id="subjects"></div>
 <p id="count">بيحمل...</p></div>
@@ -35,6 +47,8 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <button id="logoutBtn" style="display:none;background:#fff;color:red">تسجيل الخروج</button>
 <div class="box" id="sensorBox" style="border-color:#f59e0b">
 <h3>👀 جهاز الاستشعار</h3>
+<input id="notifText" placeholder="اكتب إشعار يوصل لكل الطلبة">
+<button onclick="sendNotif()" style="background:#f59e0b">🔔 ابعت الإشعار</button>
 <p id="usersCount">بيحمل المسجلين...</p><div id="usersList"></div>
 <p id="presenceCount"></p><div id="presenceList"></div></div>
 <div class="folders">
@@ -84,8 +98,9 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-var OWNER='01044031068',books=[],exams=[],admin=false,db,mode='login',user=null,myBooks=[],liveData=null,curExam=null;
+var OWNER='01044031068',books=[],exams=[],notifs=[],admin=false,db,mode='login',user=null,myBooks=[],liveData=null,curExam=null;
 var grade='تانية بكالوريا',subject='الكل';
+var cart=JSON.parse(localStorage.getItem('cart')||'[]');
 var GRADES=['أولى ابتدائي','تانية ابتدائي','تالتة ابتدائي','رابعة ابتدائي','خامسة ابتدائي','سادسة ابتدائي','أولى إعدادي','تانية إعدادي','تالتة إعدادي','أولى بكالوريا','تانية بكالوريا','تالتة بكالوريا'];
 function subjectsOf(g){
 if(g.includes('ابتدائي'))return['اللغة العربية','اللغة الإنجليزية','الرياضيات','اكتشف','العلوم','الدراسات الاجتماعية','التربية الدينية','تكنولوجيا المعلومات'];
@@ -107,6 +122,45 @@ secExams.style.display=s=='exams'?'block':'none';
 secLive.style.display=s=='live'?'block':'none';
 fBooks.className=s=='books'?'on':'';fExams.className=s=='exams'?'on':'';
 fLive.className=s=='live'?'on':''}
+function toggleBell(){bellBox.style.display=bellBox.style.display=='block'?'none':'block';
+cartBox.style.display='none';
+localStorage.setItem('notifSeen',Date.now());drawNotifs()}
+function toggleCart(){cartBox.style.display=cartBox.style.display=='block'?'none':'block';
+bellBox.style.display='none';drawCart()}
+function drawNotifs(){
+var seen=+localStorage.getItem('notifSeen')||0;
+var unread=notifs.filter(n=>n.time>seen).length;
+bellBadge.textContent=unread;bellBadge.style.display=unread?'block':'none';
+notifList.innerHTML=notifs.length?notifs.map(n=>'<div class="person">🔔 '+n.text+'<br><small>'+new Date(n.time).toLocaleString('ar-EG')+'</small></div>').join(''):'مفيش إشعارات'}
+async function sendNotif(){
+if(!notifText.value.trim())return alert('اكتب الإشعار');
+await db.collection('notifications').add({text:notifText.value,time:Date.now()});
+notifText.value='';alert('الإشعار اتبعت لكل الطلبة 🔔')}
+function drawCart(){
+cartBadge.textContent=cart.length;cartBadge.style.display=cart.length?'block':'none';
+localStorage.setItem('cart',JSON.stringify(cart));
+cartList.innerHTML=cart.length?'':'السلة فاضية';
+var total=0;
+cart.forEach((c,i)=>{total+=c.price;
+var d=document.createElement('div');d.className='person';
+d.innerHTML='<b>'+c.t+'</b><br>'+c.price+' جنيه';
+var x=document.createElement('button');x.textContent='شيل من السلة';x.style.background='red';
+x.onclick=()=>{cart.splice(i,1);drawCart()};
+d.appendChild(x);cartList.appendChild(d)});
+cartTotal.innerHTML='<b>الإجمالي: '+total+' جنيه</b>'}
+function addCart(b){
+if(cart.find(c=>c.id==b.id))return alert('ده موجود في السلة خلاص');
+cart.push({id:b.id,t:b.t,price:b.price});drawCart();
+alert('اتضاف للسلة 🛒')}
+async function checkout(){
+if(!cart.length)return alert('السلة فاضية');
+if(!user){alert('سجل دخول الأول');loginPage.style.display='block';return}
+var total=cart.reduce((a,c)=>a+c.price,0);
+if(!confirm('الإجمالي '+total+' جنيه. حول فودافون كاش 01044031068 واضغط موافق'))return;
+for(var i=0;i<cart.length;i++){
+await db.collection('orders').add({uid:user.uid,phone:myPhone(),book:cart[i].id,title:cart[i].t,price:cart[i].price,status:'pending',time:Date.now()})}
+ping('طلب شراء من السلة بـ '+total+' من '+myPhone());
+cart=[];drawCart();alert('طلبك وصل، أول ما صاحب المنصة يتأكد هيفتحلك')}
 function myPhone(){return user?user.email.split('@')[0]:'زائر'}
 function ping(t){fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{method:'POST',body:t,headers:{Title:'Wolf Books',Priority:'high'}}).catch(()=>{})}
 var sid='guest-'+Math.random().toString(36).slice(2)+Date.now(),pTimer,pId,entered=Date.now();
@@ -133,12 +187,13 @@ liveArea.innerHTML='<b>🔴 '+liveData.title+'</b><br>'+(liveData.price?liveData
 var b=document.createElement('button');
 if(paid){b.textContent='🎥 ادخل اللايف';b.style.background='red';
 b.onclick=()=>{liveFrame.src='https://meet.jit.si/'+liveData.room;liveFrame.style.display='block'}}
-else{b.textContent='🛒 ادفع وادخل بـ '+liveData.price+' جنيه';b.style.background='#16a34a';
-b.onclick=()=>buyBook({id:'live-'+liveData.room,t:'لايف: '+liveData.title,price:liveData.price})}
+else{b.textContent='🛒 ضيف اللايف للسلة بـ '+liveData.price+' جنيه';b.style.background='#16a34a';
+b.onclick=()=>addCart({id:'live-'+liveData.room,t:'لايف: '+liveData.title,price:liveData.price})}
 liveArea.appendChild(b)}
 async function startLive(){var room='wolfbooks-'+Math.random().toString(36).slice(2,10);
 await db.collection('settings').doc('live').set({active:true,room:room,title:liveTitle.value||'محاضرة لايف',price:+livePrice.value||0,time:Date.now()});
-alert('اللايف اشتغل')}
+await db.collection('notifications').add({text:'🔴 اللايف بدأ: '+(liveTitle.value||'محاضرة لايف'),time:Date.now()});
+alert('اللايف اشتغل والإشعار اتبعت')}
 async function stopLive(){await db.collection('settings').doc('live').set({active:false},{merge:true});alert('اتقفل')}
 function drawExams(){
 var l=exams.filter(e=>(!e.grade||e.grade==grade)&&(subject=='الكل'||!e.subject||e.subject==subject||e.subject=='الكل'));
@@ -152,6 +207,7 @@ if(p.length!=6)return alert('السطر '+(i+1)+' ناقص');
 qs.push({q:p[0],opts:[p[1],p[2],p[3],p[4]],ans:+p[5]-1})}
 if(!examTitle.value.trim()||!qs.length)return alert('اكتب الاسم والأسئلة');
 await db.collection('exams').add({title:examTitle.value,questions:qs,grade:grade,subject:subject,time:Date.now()});
+await db.collection('notifications').add({text:'📝 اختبار جديد: '+examTitle.value,time:Date.now()});
 alert('الاختبار اتعمل ✅');examTitle.value=examQs.value=''}
 function openExam(e){curExam=e;var h='<h3>'+e.title+'</h3>';
 e.questions.forEach((q,i)=>{h+='<div class="qbox"><b>'+(i+1)+'. '+q.q+'</b>';
@@ -170,9 +226,11 @@ examArea.innerHTML='<div class="person">درجتك: <b>'+score+' من '+total+'<
 function setMode(m){mode=m;name.style.display=m=='signup'?'block':'none';
 doLogin.textContent=m=='signup'?'إنشاء الحساب':'تسجيل الدخول'}
 tabLogin.onclick=()=>setMode('login');tabSignup.onclick=()=>setMode('signup');
-search.oninput=show;drawGrades();drawSubjects();
+search.oninput=show;drawGrades();drawSubjects();drawCart();
 firebase.initializeApp({apiKey:"AIzaSyCzQGb5LTRxw_CJb2TyWkVlskbx-22jIcs",authDomain:"wolf-books-96e7a.firebaseapp.com",projectId:"wolf-books-96e7a",storageBucket:"wolf-books-96e7a.firebasestorage.app",messagingSenderId:"248523576009",appId:"1:248523576009:web:d21db8150a958905aeb318"});
 db=firebase.firestore();presence(null);
+db.collection('notifications').orderBy('time','desc').limit(50).onSnapshot(s=>{
+notifs=[];s.forEach(d=>notifs.push(d.data()));drawNotifs()});
 db.collection('settings').doc('live').onSnapshot(d=>{liveData=d.exists?d.data():null;renderLive()});
 db.collection('exams').orderBy('time','desc').limit(100).onSnapshot(s=>{
 exams=[];s.forEach(d=>{var e=d.data();e.id=d.id;exams.push(e)});drawExams()});
@@ -201,11 +259,6 @@ ping('حساب جديد '+ph);alert('حسابك اتعمل')}
 else{await firebase.auth().signInWithEmailAndPassword(ph+'@wolfbooks.app',pa);alert('دخلت خلاص')}
 }catch(e){alert(e.code=='auth/email-already-in-use'?'الرقم ليه حساب، سجل دخول':
 e.code=='auth/invalid-credential'?'الرقم أو كلمة السر غلط':'مشكلة: '+e.message)}};
-async function buyBook(b){
-if(!user){alert('سجل دخول الأول');loginPage.style.display='block';return}
-if(!confirm('سعر "'+b.t+'" '+b.price+' جنيه. حول فودافون كاش 01044031068 واضغط موافق'))return;
-await db.collection('orders').add({uid:user.uid,phone:myPhone(),book:b.id,title:b.t,price:b.price,status:'pending',time:Date.now()});
-ping('طلب شراء '+b.t+' من '+myPhone());alert('طلبك وصل')}
 function loadOrders(){db.collection('orders').where('status','==','pending').onSnapshot(s=>{
 orders.innerHTML=s.empty?'مفيش طلبات':'';
 s.forEach(d=>{var o=d.data(),div=document.createElement('div');div.className='person';
@@ -220,47 +273,4 @@ s.forEach(d=>{var r=d.data();h+='<div class="person"><b>'+r.phone+'</b> جاب '
 examResults.innerHTML=h})}
 addBtn.onclick=async()=>{
 if(!title.value.trim())return alert('اكتب الاسم');
-addBtn.disabled=true;
-try{
-var nb={t:title.value,c:cover.value,price:+price.value||0,l:link.value,grade:grade,subject:subject,time:Date.now()};
-var file=pdf.files[0];
-if(!file){await db.collection('books').add(nb)}
-else{
-addBtn.textContent='بيقرا الملف...';
-var data=await new Promise(r=>{var f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
-var size=500000,total=Math.ceil(data.length/size);
-nb.l='';nb.chunks=total;
-var ref=await db.collection('books').add(nb);
-for(var i=0;i<total;i++){
-addBtn.textContent='بيرفع حتة '+(i+1)+' من '+total+'، استنى وما تقفلش';
-await db.collection('chunks').add({book:ref.id,i:i,d:data.substring(i*size,(i+1)*size)})}}
-title.value=cover.value=price.value=link.value=pdf.value='';
-alert('الكتاب اترفع وظهر لكل الناس في '+grade+' - '+subject);
-}catch(e){alert('حصلت مشكلة: '+e.message)}
-addBtn.disabled=false;addBtn.textContent='➕ ارفع الكتاب'};
-async function openBook(b,btn){
-if(b.chunks){
-btn.textContent='بيجمع الكتاب، استنى...';
-var s=await db.collection('chunks').where('book','==',b.id).get(),parts=[];
-s.forEach(d=>parts.push(d.data()));parts.sort((x,y)=>x.i-y.i);
-var blob=await(await fetch(parts.map(p=>p.d).join(''))).blob();
-window.open(URL.createObjectURL(blob),'_blank');btn.textContent='الدخول'}
-else window.open(b.l,'_blank')}
-function show(){
-count.textContent='عندنا '+books.length+' كتاب وفيديو';
-var l=books.filter(b=>b.t.includes(search.value)&&(!b.grade||b.grade==grade)&&
-(subject=='الكل'||!b.subject||b.subject==subject||b.subject=='الكل'));
-list.innerHTML=l.length?'':'<div class="box">مفيش حاجة لسه هنا</div>';
-l.forEach(b=>{var d=document.createElement('div');d.className='book';
-d.innerHTML='<img loading="lazy" src="'+(b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg')+'"><h3>'+b.t+'</h3><p>'+(b.grade||'')+' '+(b.subject||'')+'</p><p style="color:red;font-weight:bold">'+(b.price?b.price+' جنيه':'مجاني')+'</p>';
-var owned=!b.price||admin||myBooks.includes(b.id),btn=document.createElement('button');
-if(owned&&(b.l||b.chunks)){btn.textContent='الدخول';btn.onclick=()=>openBook(b,btn)}
-else if(!owned){btn.textContent='🛒 اشتري بـ '+b.price+' جنيه';btn.style.background='#16a34a';btn.onclick=()=>buyBook(b)}
-else btn.style.display='none';
-d.appendChild(btn);
-if(admin){var x=document.createElement('button');x.textContent='امسح';x.style.background='red';
-x.onclick=async()=>{var s=await db.collection('chunks').where('book','==',b.id).get();
-s.forEach(doc=>doc.ref.delete());db.collection('books').doc(b.id).delete()};
-d.appendChild(x)}
-list.appendChild(d)})}
-</script></body></html>
+addBtn.disabled=true
