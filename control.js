@@ -1,10 +1,13 @@
 (function(){
+var st=document.createElement('style');
+st.textContent='#sensorBox,#controlBox{display:none!important}';
+document.head.appendChild(st);
 function start(){
  if(!window.db)return setTimeout(start,500);
  var sup=document.querySelector('.support');
  if(sup)sup.href='https://wa.me/201044031068?text='+encodeURIComponent('السلام عليكم، أنا من منصة الفكرة وعايز أسأل عن حاجة');
  var box=document.createElement('div');
- box.className='box';box.id='controlBox';box.style.display='none';
+ box.className='box';box.id='controlBox';
  box.style.borderColor='red';
  box.innerHTML='<h3>🎛️ جهاز التحكم</h3>'+
   '<h4>🔔 ابعت تنبيه للطلبة</h4>'+
@@ -14,6 +17,7 @@ function start(){
   '<div id="controlList">بيحمل...</div>';
  document.getElementById('sensorBox').after(box);
  document.getElementById('sendNotif').onclick=async function(){
+  if(!window.admin)return alert('انت مش صاحب المنصة');
   var t=document.getElementById('notifTitle').value.trim();
   var b=document.getElementById('notifBody').value.trim();
   if(!t&&!b)return alert('اكتب التنبيه الأول');
@@ -36,8 +40,10 @@ function start(){
    alert('لازم تسجل دخول من جديد الأول وبعدين تحذف، عشان الأمان');
    firebase.auth().signOut()}};
  setInterval(function(){
-  box.style.display=window.admin?'block':'none';
-  del.style.display=(window.user&&myPhone()!=OWNER)?'block':'none'},1000);
+  var sensor=document.getElementById('sensorBox');
+  if(sensor)sensor.style.setProperty('display',window.admin?'block':'none','important');
+  box.style.setProperty('display',window.admin?'block':'none','important');
+  del.style.display=(window.user&&myPhone()!=OWNER)?'block':'none'},500);
  var banned={};
  db.collection('bans').onSnapshot(function(s){
   banned={};s.forEach(function(d){banned[d.id]=true});
@@ -61,11 +67,13 @@ function start(){
    if(banned[u.phone]){
     btn.textContent='✅ فك الطرد';btn.style.background='#16a34a';
     btn.onclick=async function(){
+     if(!window.admin)return;
      await db.collection('bans').doc(u.phone).delete();
      alert('اتفتحله الدخول تاني')}}
    else{
     btn.textContent='🚪 اطرده بره';btn.style.background='red';
     btn.onclick=async function(){
+     if(!window.admin)return;
      if(!confirm('تطرد '+u.phone+'؟ هيخرج على طول'))return;
      await db.collection('bans').doc(u.phone).set({phone:u.phone,time:Date.now()});
      alert('اتطرد وهيخرج دلوقتي')}}
@@ -73,6 +81,7 @@ function start(){
    var x=document.createElement('button');
    x.textContent='🗑️ احذف حسابه نهائيًا';x.style.background='#7f1d1d';
    x.onclick=async function(){
+    if(!window.admin)return;
     if(!confirm('تحذف حساب '+u.phone+' نهائيًا؟ مش هيظهر عندك تاني ومش هيعرف يدخل'))return;
     await db.collection('bans').doc(u.phone).set({phone:u.phone,time:Date.now()});
     await db.collection('users').doc(u.docId).delete();
@@ -154,6 +163,7 @@ function bellStart(){
     var e=document.createElement('button');
     e.textContent='✏️ عدل';e.style.cssText='background:#2563eb;margin:5px 0 0 5px;padding:6px 12px';
     e.onclick=async function(){
+     if(!window.admin)return;
      var t=prompt('عنوان التنبيه',x.title||'');
      if(t===null)return;
      var b=prompt('نص التنبيه',x.body||'');
@@ -164,6 +174,7 @@ function bellStart(){
     var del=document.createElement('button');
     del.textContent='🗑️ امسح';del.style.cssText='background:red;margin-top:5px;padding:6px 12px';
     del.onclick=async function(){
+     if(!window.admin)return;
      if(!confirm('تمسح التنبيه ده من عند الكل؟'))return;
      await db.collection('notifications').doc(x.id).delete();
      alert('التنبيه اتمسح')};
@@ -252,6 +263,7 @@ function rateStart(){
      del.textContent='🗑️ امسح الرأي';
      del.style.cssText='background:red;margin-top:5px;padding:6px 12px';
      del.onclick=async function(){
+      if(!window.admin)return;
       if(!confirm('تمسح التقييم ده؟'))return;
       await db.collection('ratings').doc(x.id).delete()};
      d.appendChild(del)}
@@ -263,8 +275,10 @@ rateStart();
 (function(){
 function menuStart(){
  var rate=document.getElementById('rateBox');
+ var control=document.getElementById('controlBox');
+ var sensor=document.getElementById('sensorBox');
  var logout=document.getElementById('logoutBtn');
- if(!rate||!logout)return setTimeout(menuStart,500);
+ if(!rate||!control||!sensor||!logout)return setTimeout(menuStart,500);
  var btn=document.createElement('button');
  btn.textContent='☰';
  btn.style.cssText='position:fixed;top:15px;right:15px;z-index:10001;width:52px;height:52px;border-radius:50%;background:#0b2a5b;color:#fff;font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.3)';
@@ -281,11 +295,18 @@ function menuStart(){
   '<h3 id="menuName" style="margin:5px">الملف الشخصي</h3>'+
   '<div id="menuPhone"></div></div>'+
   '<button id="menuLogin" style="background:#16a34a;margin:6px 0">🔑 تسجيل الدخول</button>'+
+  '<button id="menuControl" style="background:red;margin:6px 0;display:none">🎛️ جهاز التحكم: التنبيهات والحسابات</button>'+
+  '<div id="menuControlBox" style="display:none"></div>'+
   '<button id="menuRate" style="background:#f59e0b;margin:6px 0">⭐ تقييم المنصة وآراء الطلبة</button>'+
   '<div id="menuRateBox" style="display:none"></div>'+
   '<button id="menuLogout" style="background:#fff;color:red;margin:6px 0">🚪 تسجيل الخروج</button>'+
   '<button id="menuDelete" style="background:#fff;color:red;margin:6px 0">🗑️ احذف حسابي نهائيًا</button>';
  document.body.appendChild(drawer);
+ var controlWrap=document.getElementById('menuControlBox');
+ controlWrap.appendChild(sensor);
+ controlWrap.appendChild(control);
+ sensor.style.margin='10px 0';
+ control.style.margin='10px 0';
  document.getElementById('menuRateBox').appendChild(rate);
  rate.style.margin='10px 0';
  function openMenu(){drawer.style.transform='translateX(0)';shade.style.display='block'}
@@ -293,6 +314,9 @@ function menuStart(){
  btn.onclick=openMenu;
  shade.onclick=closeMenu;
  document.getElementById('menuClose').onclick=closeMenu;
+ document.getElementById('menuControl').onclick=function(){
+  if(!window.admin)return;
+  controlWrap.style.display=controlWrap.style.display=='none'?'block':'none'};
  document.getElementById('menuRate').onclick=function(){
   var b=document.getElementById('menuRateBox');
   b.style.display=b.style.display=='none'?'block':'none'};
@@ -311,6 +335,8 @@ function menuStart(){
   var d=document.getElementById('deleteMyAccount');
   if(d)d.style.display='none';
   document.getElementById('menuLogin').style.display=window.user?'none':'block';
+  document.getElementById('menuControl').style.display=window.admin?'block':'none';
+  if(!window.admin)controlWrap.style.display='none';
   document.getElementById('menuLogout').style.display=window.user?'block':'none';
   document.getElementById('menuDelete').style.display=
    (window.user&&myPhone()!=OWNER)?'block':'none';
