@@ -1,6 +1,6 @@
 (function(){
 var st=document.createElement('style');
-st.textContent='#sensorBox,#controlBox{display:none!important}';
+st.textContent='#sensorBox,#controlBox,#logoutBtn,#deleteMyAccount{display:none!important}';
 document.head.appendChild(st);
 function start(){
  if(!window.db)return setTimeout(start,500);
@@ -27,7 +27,7 @@ function start(){
   alert('التنبيه اتبعت، هيظهر عند كل الطلبة في الجرس 🔔')};
  var del=document.createElement('button');
  del.id='deleteMyAccount';del.textContent='🗑️ احذف حسابي نهائيًا';
- del.style.background='#fff';del.style.color='red';del.style.display='none';
+ del.style.cssText='display:none!important';
  document.getElementById('logoutBtn').after(del);
  del.onclick=async function(){
   if(!confirm('متأكد؟ حسابك هيتمسح نهائيًا ومش هتعرف ترجعه'))return;
@@ -43,7 +43,7 @@ function start(){
   var sensor=document.getElementById('sensorBox');
   if(sensor)sensor.style.setProperty('display',window.admin?'block':'none','important');
   box.style.setProperty('display',window.admin?'block':'none','important');
-  del.style.display=(window.user&&myPhone()!=OWNER)?'block':'none'},500);
+ },500);
  var banned={};
  db.collection('bans').onSnapshot(function(s){
   banned={};s.forEach(function(d){banned[d.id]=true});
@@ -294,6 +294,13 @@ function menuStart(){
   '<div style="font-size:46px">👤</div>'+
   '<h3 id="menuName" style="margin:5px">الملف الشخصي</h3>'+
   '<div id="menuPhone"></div></div>'+
+  '<div id="profileEdit" style="background:#fff;border-radius:16px;padding:14px;margin:10px 0">'+
+  '<h4 style="margin:0 0 8px">✏️ تعديل الملف الشخصي</h4>'+
+  '<label>الاسم</label>'+
+  '<input id="editName" placeholder="اكتب اسمك" style="width:100%;box-sizing:border-box;padding:11px;margin:5px 0 10px;border-radius:10px;border:1px solid #ccc">'+
+  '<label>رقم الموبايل</label>'+
+  '<input id="editPhone" type="tel" placeholder="اكتب رقمك" style="width:100%;box-sizing:border-box;padding:11px;margin:5px 0 10px;border-radius:10px;border:1px solid #ccc">'+
+  '<button id="saveProfile" style="background:#2563eb">💾 احفظ الاسم والرقم</button></div>'+
   '<button id="menuLogin" style="background:#16a34a;margin:6px 0">🔑 تسجيل الدخول</button>'+
   '<button id="menuControl" style="background:red;margin:6px 0;display:none">🎛️ جهاز التحكم: التنبيهات والحسابات</button>'+
   '<div id="menuControlBox" style="display:none"></div>'+
@@ -314,6 +321,16 @@ function menuStart(){
  btn.onclick=openMenu;
  shade.onclick=closeMenu;
  document.getElementById('menuClose').onclick=closeMenu;
+ document.getElementById('saveProfile').onclick=async function(){
+  if(!window.user)return alert('سجل دخول الأول');
+  var name=document.getElementById('editName').value.trim();
+  var phone=document.getElementById('editPhone').value.trim();
+  if(!name||!phone)return alert('اكتب الاسم والرقم الأول');
+  await db.collection('users').doc(user.uid).set(
+   {name:name,phone:phone},{merge:true});
+  document.getElementById('menuName').textContent=name;
+  document.getElementById('menuPhone').textContent='📱 '+phone;
+  alert('الاسم والرقم اتحفظوا ✅')};
  document.getElementById('menuControl').onclick=function(){
   if(!window.admin)return;
   controlWrap.style.display=controlWrap.style.display=='none'?'block':'none'};
@@ -331,10 +348,8 @@ function menuStart(){
   if(d)d.click()};
  var lastUid='';
  setInterval(async function(){
-  logout.style.display='none';
-  var d=document.getElementById('deleteMyAccount');
-  if(d)d.style.display='none';
   document.getElementById('menuLogin').style.display=window.user?'none':'block';
+  document.getElementById('profileEdit').style.display=window.user?'block':'none';
   document.getElementById('menuControl').style.display=window.admin?'block':'none';
   if(!window.admin)controlWrap.style.display='none';
   document.getElementById('menuLogout').style.display=window.user?'block':'none';
@@ -343,10 +358,17 @@ function menuStart(){
   if(window.user&&user.uid!=lastUid){
    lastUid=user.uid;
    document.getElementById('menuPhone').textContent='📱 '+myPhone();
+   document.getElementById('editPhone').value=myPhone();
    try{
     var doc=await db.collection('users').doc(user.uid).get();
-    if(doc.exists&&doc.data().name)
-     document.getElementById('menuName').textContent=doc.data().name;
+    if(doc.exists){
+     if(doc.data().name){
+      document.getElementById('menuName').textContent=doc.data().name;
+      document.getElementById('editName').value=doc.data().name}
+     if(doc.data().phone){
+      document.getElementById('menuPhone').textContent='📱 '+doc.data().phone;
+      document.getElementById('editPhone').value=doc.data().phone}
+    }
    }catch(e){}
   }
   if(!window.user){
