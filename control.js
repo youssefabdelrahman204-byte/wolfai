@@ -2,7 +2,7 @@
 function start(){
  if(!window.db)return setTimeout(start,500);
  var sup=document.querySelector('.support');
- if(sup)sup.href='https://wa.me/201044031068?text='+encodeURIComponent('السلام عليكم، أنا من منصة Wolf Books وعايز أسأل عن حاجة');
+ if(sup)sup.href='https://wa.me/201044031068?text='+encodeURIComponent('السلام عليكم، أنا من Youssef Academy وعايز أسأل عن حاجة');
  var box=document.createElement('div');
  box.className='box';box.id='controlBox';box.style.display='none';
  box.style.borderColor='red';
@@ -68,4 +68,30 @@ function start(){
    div.appendChild(x);list.appendChild(div)})}
 }
 start();
+})();
+
+(function(){
+function fix(){
+ document.title='Youssef Academy';
+ var icon=document.querySelector('link[rel="icon"]');
+ if(icon)icon.href='logo.png';
+ document.querySelectorAll('img').forEach(function(im){
+  if(im.src.includes('postimg')||im.closest('.book')){
+   if(!im.src.endsWith('logo.png'))im.src='logo.png';
+  }
+ });
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ var n;
+ while(n=walker.nextNode()){
+  if(n.nodeValue.includes('Wolf Books')){
+   n.nodeValue=n.nodeValue
+    .replaceAll('منصة Wolf Books التعليمية','Youssef Academy')
+    .replaceAll('Wolf Books','Youssef Academy')
+    .replaceAll('🐺','🎓');
+  }
+ }
+}
+fix();
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
+setInterval(fix,1000);
 })();
