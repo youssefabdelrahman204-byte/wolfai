@@ -1,4 +1,14 @@
 (function(){
+var m=document.querySelector('link[rel="manifest"]');
+if(!m){m=document.createElement('link');m.rel='manifest';document.head.appendChild(m)}
+m.href='manifest.json?v=2';
+var ic=document.querySelector('link[rel="icon"]');
+if(!ic){ic=document.createElement('link');ic.rel='icon';document.head.appendChild(ic)}
+ic.href='IMG-20261229-WA0007.jpg';
+setInterval(function(){
+ document.querySelectorAll('img').forEach(function(im){
+  if(im.src.includes('postimg')||im.src.includes('WA0009'))
+   im.src='IMG-20261229-WA0007.jpg'})},1000);
 function start(){
  if(!window.db)return setTimeout(start,500);
  rating();forgot();cont();questions();
