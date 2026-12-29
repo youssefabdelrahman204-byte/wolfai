@@ -259,14 +259,16 @@ doLogin.onclick=async()=>{
 var ph=phone.value.trim().replace(/\s/g,''),pa=pass.value;
 if(ph.length<10)return alert('اكتب رقم هاتف صح');
 if(pa.length<6)return alert('كلمة السر 6 على الأقل');
+doLogin.textContent='بيسجل دخولك، استنى...';
 try{
-if(mode=='signup'){if(!$('name').value.trim())return alert('اكتب اسمك');
+if(mode=='signup'){if(!$('name').value.trim()){doLogin.textContent='إنشاء الحساب';return alert('اكتب اسمك')}
 var r=await firebase.auth().createUserWithEmailAndPassword(ph+'@wolfbooks.app',pa);
 await db.collection('users').doc(r.user.uid).set({name:$('name').value,phone:ph,time:Date.now()});
-ping('حساب جديد '+ph);alert('حسابك اتعمل')}
-else{await firebase.auth().signInWithEmailAndPassword(ph+'@wolfbooks.app',pa);alert('دخلت خلاص')}
+ping('حساب جديد '+ph);loginPage.style.display='none';alert('حسابك اتعمل')}
+else{await firebase.auth().signInWithEmailAndPassword(ph+'@wolfbooks.app',pa);loginPage.style.display='none';alert('دخلت خلاص')}
 }catch(e){alert(e.code=='auth/email-already-in-use'?'الرقم ليه حساب، سجل دخول':
-e.code=='auth/invalid-credential'?'الرقم أو كلمة السر غلط':'مشكلة: '+e.message)}};
+e.code=='auth/invalid-credential'?'الرقم أو كلمة السر غلط':'مشكلة: '+e.message)}
+doLogin.textContent=mode=='signup'?'إنشاء الحساب':'تسجيل الدخول'};
 async function buyBook(b){
 if(!user){alert('سجل دخول الأول');loginPage.style.display='block';return}
 if(!confirm('سعر "'+b.t+'" '+b.price+' جنيه. حول فودافون كاش 01044031068 واضغط موافق'))return;
@@ -279,6 +281,4 @@ div.innerHTML='<b>'+o.title+'</b><br>'+o.phone+'<br>'+o.price+' جنيه';
 var b=document.createElement('button');b.textContent='✅ الفلوس وصلت، افتحله';b.style.background='#16a34a';
 b.onclick=async()=>{await db.collection('purchases').add({uid:o.uid,phone:o.phone,book:o.book,title:o.title,time:Date.now()});
 await db.collection('orders').doc(d.id).update({status:'done'});alert('اتفتح')};
-var rej=document.createElement('button');rej.textContent='❌ ما حولش، ارفض الطلب';rej.style.background='red';
-rej.onclick=async()=>{if(!confirm('ترفض طلب '+o.phone+'؟'))return;
-await db.collection('orders').doc(d.id).update({status:'rejected'});
+var rej=document.createElement('butt
