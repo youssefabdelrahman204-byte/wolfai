@@ -28,6 +28,7 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <div class="top"><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
 🎓 منصة Wolf Books التعليمية 🐺<br><small>ابتدائي • إعدادي • بكالوريا 2027</small></div>
 <main>
+<div id="lastBox"></div>
 <div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="grades"></div>
 <h3 id="subjectTitle"></h3><div class="subjects" id="subjects"></div>
 <p id="count">بيحمل...</p></div>
@@ -259,7 +260,24 @@ title.value=cover.value=price.value=link.value=pdf.value='';
 alert('الكتاب اترفع وظهر لكل الناس في '+grade+' - '+subject);
 }catch(e){alert('حصلت مشكلة: '+e.message)}
 addBtn.disabled=false;addBtn.textContent='➕ ارفع الكتاب'};
+function renderLast(){
+var box=$('lastBox');if(!box)return;
+var id=null;try{id=localStorage.getItem('lastBook')}catch(e){}
+var b=books.find(x=>x.id==id);
+if(!b){box.innerHTML='';return}
+box.innerHTML='';
+var d=document.createElement('div');d.className='box';d.style.borderColor='#58b368';
+var h=document.createElement('h3');h.textContent='📖 آخر كتاب كنت بتقراه';
+var p=document.createElement('p');p.textContent=b.t+' | '+(b.grade||'')+' '+(b.subject||'');
+var btn=document.createElement('button');btn.style.background='#58b368';
+var owned=!b.price||admin||myBooks.includes(b.id);
+if(owned){btn.textContent='أكمل القراءة على طول';btn.onclick=()=>openBook(b,btn)}
+else{btn.textContent='🛒 اشتري بـ '+b.price+' جنيه';btn.onclick=()=>buyBook(b)}
+d.appendChild(h);d.appendChild(p);d.appendChild(btn);box.appendChild(d);
+}
 async function openBook(b,btn){
+try{localStorage.setItem('lastBook',b.id)}catch(e){}
+renderLast();
 if(b.chunks){
 btn.textContent='بيجمع الكتاب، استنى...';
 var s=await db.collection('chunks').where('book','==',b.id).get(),parts=[];
@@ -269,23 +287,10 @@ window.open(URL.createObjectURL(blob),'_blank');btn.textContent='الدخول'}
 else window.open(b.l,'_blank')}
 function show(){
 count.textContent='عندنا '+books.length+' كتاب وفيديو';
+renderLast();
 var l=books.filter(b=>b.t.includes(search.value)&&(!b.grade||b.grade==grade)&&
 (subject=='الكل'||!b.subject||b.subject==subject||b.subject=='الكل')&&b.type!='research');
 list.innerHTML=l.length?'':'<div class="box">مفيش حاجة لسه هنا</div>';
 l.forEach(b=>{var d=document.createElement('div');d.className='book';
 d.innerHTML='<img loading="lazy" src="'+(b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg')+'"><h3>'+b.t+'</h3><p>'+(b.grade||'')+' '+(b.subject||'')+'</p><p style="color:red;font-weight:bold">'+(b.price?b.price+' جنيه':'مجاني')+'</p>';
-var owned=!b.price||admin||myBooks.includes(b.id),btn=document.createElement('button');
-if(owned&&(b.l||b.chunks)){btn.textContent='الدخول';btn.onclick=()=>openBook(b,btn)}
-else if(!owned){btn.textContent='🛒 اشتري بـ '+b.price+' جنيه';btn.style.background='#16a34a';btn.onclick=()=>buyBook(b)}
-else btn.style.display='none';
-d.appendChild(btn);
-if(admin){var x=document.createElement('button');x.textContent='امسح';x.style.background='red';
-x.onclick=async()=>{var s=await db.collection('chunks').where('book','==',b.id).get();
-s.forEach(doc=>doc.ref.delete());db.collection('books').doc(b.id).delete()};
-d.appendChild(x)}
-list.appendChild(d)})}
-</script>
-<script src="cart.js"></script>
-<script src="research.js"></script>
-<script src="control.js"></script>
-</body></html>
+var owned=!b.price||admin||myBooks.includes(b.i
