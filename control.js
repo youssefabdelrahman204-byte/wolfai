@@ -150,10 +150,29 @@ function bellStart(){
    d.style.cssText='border-bottom:1px solid #eee;padding:10px 0';
    d.innerHTML='<b>'+(x.title||'تنبيه')+'</b><br>'+(x.body||'')+
     '<br><small style="color:#888">'+new Date(x.time).toLocaleString('ar-EG')+'</small>';
+   if(window.admin){
+    var e=document.createElement('button');
+    e.textContent='✏️ عدل';e.style.cssText='background:#2563eb;margin:5px 0 0 5px;padding:6px 12px';
+    e.onclick=async function(){
+     var t=prompt('عنوان التنبيه',x.title||'');
+     if(t===null)return;
+     var b=prompt('نص التنبيه',x.body||'');
+     if(b===null)return;
+     await db.collection('notifications').doc(x.id).update({title:t,body:b});
+     alert('التنبيه اتعدل عند الكل')};
+    d.appendChild(e);
+    var del=document.createElement('button');
+    del.textContent='🗑️ امسح';del.style.cssText='background:red;margin-top:5px;padding:6px 12px';
+    del.onclick=async function(){
+     if(!confirm('تمسح التنبيه ده من عند الكل؟'))return;
+     await db.collection('notifications').doc(x.id).delete();
+     alert('التنبيه اتمسح')};
+    d.appendChild(del)}
    list.appendChild(d)})}
  db.collection('notifications').orderBy('time','desc').limit(30)
   .onSnapshot(function(s){
-   items=[];s.forEach(function(d){items.push(d.data())});drawBell()});
+   items=[];s.forEach(function(d){var x=d.data();x.id=d.id;items.push(x)});drawBell()});
+ setInterval(drawBell,2000);
 }
 bellStart();
 })();
