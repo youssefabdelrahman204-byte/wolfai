@@ -176,3 +176,86 @@ function bellStart(){
 }
 bellStart();
 })();
+
+(function(){
+function rateStart(){
+ if(!window.db||!document.getElementById('sensorBox'))return setTimeout(rateStart,500);
+ var cats=[
+  {key:'content',label:'📚 محتوى المنصة'},
+  {key:'method',label:'🎓 طريقة الشرح'},
+  {key:'design',label:'🎨 شكل وعرض المنصة'}];
+ var mine={content:0,method:0,design:0};
+ var box=document.createElement('div');
+ box.className='box';box.id='rateBox';
+ box.innerHTML='<h3>⭐ قيّم منصة الفكرة</h3>'+
+  '<div id="rateAvg" style="font-size:20px;font-weight:bold">لسه مفيش تقييمات</div>'+
+  '<div id="rateRows"></div>'+
+  '<textarea id="rateText" placeholder="اكتب رأيك في المنصة" style="width:100%;padding:10px;margin:8px 0;border-radius:10px;border:1px solid #ccc"></textarea>'+
+  '<button id="sendRate" style="background:#f59e0b">⭐ ابعت تقييمك</button>'+
+  '<h4>💬 آراء الطلبة</h4><div id="rateList">لسه مفيش آراء</div>';
+ document.getElementById('sensorBox').after(box);
+ var rows=document.getElementById('rateRows');
+ cats.forEach(function(cat){
+  var row=document.createElement('div');
+  row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eee';
+  row.innerHTML='<b>'+cat.label+'</b>';
+  var stars=document.createElement('div');
+  for(var i=1;i<=5;i++){
+   (function(n){
+    var s=document.createElement('span');
+    s.textContent='☆';
+    s.style.cssText='font-size:32px;cursor:pointer;color:#f59e0b;padding:0 2px';
+    s.onclick=function(){
+     mine[cat.key]=n;
+     Array.from(stars.children).forEach(function(el,j){
+      el.textContent=j<n?'★':'☆'})};
+    stars.appendChild(s)})(i)}
+  row.appendChild(stars);rows.appendChild(row)});
+ document.getElementById('sendRate').onclick=async function(){
+  if(!window.user)return alert('سجل دخول الأول عشان تقيم');
+  if(!mine.content||!mine.method||!mine.design)
+   return alert('قيّم التلات حاجات بالنجوم الأول');
+  var name='';
+  try{
+   var doc=await db.collection('users').doc(user.uid).get();
+   if(doc.exists)name=doc.data().name||''}catch(e){}
+  await db.collection('ratings').doc(myPhone()).set({
+   phone:myPhone(),name:name,
+   content:mine.content,method:mine.method,design:mine.design,
+   avg:(mine.content+mine.method+mine.design)/3,
+   text:document.getElementById('rateText').value.trim(),
+   time:Date.now()});
+  alert('شكراً، تقييمك اتبعت ⭐')};
+ db.collection('ratings').orderBy('time','desc').limit(100)
+  .onSnapshot(function(s){
+   var items=[];
+   s.forEach(function(d){var x=d.data();x.id=d.id;items.push(x)});
+   var avgBox=document.getElementById('rateAvg');
+   if(items.length){
+    var total=items.reduce(function(a,x){return a+(x.avg||0)},0)/items.length;
+    var full=Math.round(total);
+    avgBox.innerHTML='★'.repeat(full)+'☆'.repeat(5-full)+
+     ' '+total.toFixed(1)+' من 5 ('+items.length+' تقييم)'}
+   var list=document.getElementById('rateList');
+   list.innerHTML=items.length?'':'لسه مفيش آراء';
+   items.forEach(function(x){
+    var d=document.createElement('div');
+    d.style.cssText='border-bottom:1px solid #eee;padding:10px 0;text-align:right';
+    d.innerHTML='<b>👤 '+(x.name||'طالب')+'</b> '+
+     '<span style="color:#f59e0b">'+'★'.repeat(Math.round(x.avg||0))+
+     '☆'.repeat(5-Math.round(x.avg||0))+'</span>'+
+     '<br><small>المحتوى '+x.content+' ⭐ | الشرح '+x.method+
+     ' ⭐ | الشكل '+x.design+' ⭐</small>'+
+     (x.text?'<br>💬 '+x.text:'');
+    if(window.admin){
+     var del=document.createElement('button');
+     del.textContent='🗑️ امسح الرأي';
+     del.style.cssText='background:red;margin-top:5px;padding:6px 12px';
+     del.onclick=async function(){
+      if(!confirm('تمسح التقييم ده؟'))return;
+      await db.collection('ratings').doc(x.id).delete()};
+     d.appendChild(del)}
+    list.appendChild(d)})});
+}
+rateStart();
+})();
