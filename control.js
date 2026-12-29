@@ -124,7 +124,7 @@ function bellStart(){
  var btn=document.createElement('button');
  btn.id='bellBtn';
  btn.innerHTML='🔔<span id="bellCount" style="display:none;position:absolute;top:-5px;left:-5px;background:red;color:#fff;border-radius:50%;padding:2px 7px;font-size:12px">0</span>';
- btn.style.cssText='position:fixed;top:15px;left:15px;z-index:9999;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+ btn.style.cssText='position:fixed;top:15px;left:82px;z-index:9999;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 10px rgba(0,0,0,.25)';
  document.body.appendChild(btn);
  var panel=document.createElement('div');
  panel.id='bellPanel';
