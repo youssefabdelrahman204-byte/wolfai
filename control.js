@@ -72,6 +72,12 @@ start();
 
 (function(){
 var LOGO='IMG-20261229-WA0007.jpg';
+var man=document.querySelector('link[rel="manifest"]');
+if(!man){man=document.createElement('link');man.rel='manifest';document.head.appendChild(man)}
+man.href='manifest.json';
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 function fix(){
  document.title='منصة الفكرة';
  var icon=document.querySelector('link[rel="icon"]');
