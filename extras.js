@@ -193,3 +193,8 @@ if(!admin)wasAdmin=false;
 renderLast();renderMyBooks();addEditButtons();injectMenu();
 },1500);
 })();
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.trim()=='نسيت كلمة السر؟')b.style.display='none';
+});
+},500);
