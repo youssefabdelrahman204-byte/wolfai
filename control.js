@@ -259,3 +259,76 @@ function rateStart(){
 }
 rateStart();
 })();
+
+(function(){
+function menuStart(){
+ var rate=document.getElementById('rateBox');
+ var logout=document.getElementById('logoutBtn');
+ if(!rate||!logout)return setTimeout(menuStart,500);
+ var btn=document.createElement('button');
+ btn.textContent='☰';
+ btn.style.cssText='position:fixed;top:15px;right:15px;z-index:10001;width:52px;height:52px;border-radius:50%;background:#0b2a5b;color:#fff;font-size:26px;box-shadow:0 2px 10px rgba(0,0,0,.3)';
+ document.body.appendChild(btn);
+ var shade=document.createElement('div');
+ shade.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10002';
+ document.body.appendChild(shade);
+ var drawer=document.createElement('div');
+ drawer.style.cssText='position:fixed;top:0;right:0;bottom:0;width:86%;max-width:380px;background:#f4f7fb;z-index:10003;overflow:auto;padding:18px;box-sizing:border-box;transform:translateX(110%);transition:.3s;text-align:right';
+ drawer.innerHTML=
+  '<button id="menuClose" style="background:#fff;color:#111;width:44px;height:44px;border-radius:50%;font-size:20px">✕</button>'+
+  '<div style="background:#0b2a5b;color:#fff;border-radius:18px;padding:18px;margin:12px 0;text-align:center">'+
+  '<div style="font-size:46px">👤</div>'+
+  '<h3 id="menuName" style="margin:5px">الملف الشخصي</h3>'+
+  '<div id="menuPhone"></div></div>'+
+  '<button id="menuLogin" style="background:#16a34a;margin:6px 0">🔑 تسجيل الدخول</button>'+
+  '<button id="menuRate" style="background:#f59e0b;margin:6px 0">⭐ تقييم المنصة وآراء الطلبة</button>'+
+  '<div id="menuRateBox" style="display:none"></div>'+
+  '<button id="menuLogout" style="background:#fff;color:red;margin:6px 0">🚪 تسجيل الخروج</button>'+
+  '<button id="menuDelete" style="background:#fff;color:red;margin:6px 0">🗑️ احذف حسابي نهائيًا</button>';
+ document.body.appendChild(drawer);
+ document.getElementById('menuRateBox').appendChild(rate);
+ rate.style.margin='10px 0';
+ function openMenu(){drawer.style.transform='translateX(0)';shade.style.display='block'}
+ function closeMenu(){drawer.style.transform='translateX(110%)';shade.style.display='none'}
+ btn.onclick=openMenu;
+ shade.onclick=closeMenu;
+ document.getElementById('menuClose').onclick=closeMenu;
+ document.getElementById('menuRate').onclick=function(){
+  var b=document.getElementById('menuRateBox');
+  b.style.display=b.style.display=='none'?'block':'none'};
+ document.getElementById('menuLogin').onclick=function(){
+  closeMenu();window.scrollTo({top:0,behavior:'smooth'});
+  var input=document.querySelector('#phone,input[type="tel"],input[placeholder*="رقم"]');
+  if(input)setTimeout(function(){input.focus()},500)};
+ document.getElementById('menuLogout').onclick=function(){
+  closeMenu();logout.click()};
+ document.getElementById('menuDelete').onclick=function(){
+  var d=document.getElementById('deleteMyAccount');
+  if(d)d.click()};
+ var lastUid='';
+ setInterval(async function(){
+  logout.style.display='none';
+  var d=document.getElementById('deleteMyAccount');
+  if(d)d.style.display='none';
+  document.getElementById('menuLogin').style.display=window.user?'none':'block';
+  document.getElementById('menuLogout').style.display=window.user?'block':'none';
+  document.getElementById('menuDelete').style.display=
+   (window.user&&myPhone()!=OWNER)?'block':'none';
+  if(window.user&&user.uid!=lastUid){
+   lastUid=user.uid;
+   document.getElementById('menuPhone').textContent='📱 '+myPhone();
+   try{
+    var doc=await db.collection('users').doc(user.uid).get();
+    if(doc.exists&&doc.data().name)
+     document.getElementById('menuName').textContent=doc.data().name;
+   }catch(e){}
+  }
+  if(!window.user){
+   lastUid='';
+   document.getElementById('menuName').textContent='الملف الشخصي';
+   document.getElementById('menuPhone').textContent='سجل دخولك الأول';
+  }
+ },1000);
+}
+menuStart();
+})();
