@@ -1,8 +1,6 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wolf Books</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#58b368">
 <link rel="icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <style>
 *{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;margin:0;padding-bottom:80px}
@@ -19,7 +17,7 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 .subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .subjects button{background:#fff;color:#000;border:2px solid #58b368;padding:18px 6px}
 .folders{display:flex;gap:10px}.folders button{flex:1;background:#fff;color:#000;border:2px solid #cbd5e1;padding:18px 6px}
-#adminBox,#examAdmin,#liveAdmin,#ordersBox,#sensorBox,#resetsBox{display:none}
+#adminBox,#examAdmin,#liveAdmin,#ordersBox,#sensorBox{display:none}
 .qbox,.person{background:#fff7ed;border-radius:14px;padding:12px;margin:10px 0}
 .qbox label{display:block;padding:8px}
 #liveFrame{width:100%;height:500px;border:0;display:none;background:#000}
@@ -30,9 +28,6 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <div class="top"><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
 🎓 منصة Wolf Books التعليمية 🐺<br><small>ابتدائي • إعدادي • بكالوريا 2027</small></div>
 <main>
-<button id="installBtn" style="display:none;background:#58b368">📲 ثبت التطبيق على موبايلك</button>
-<div id="lastBox"></div>
-<div id="myBox"></div>
 <div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="grades"></div>
 <h3 id="subjectTitle"></h3><div class="subjects" id="subjects"></div>
 <p id="count">بيحمل...</p></div>
@@ -62,7 +57,6 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <div id="examResults"></div></div></div></div>
 <div id="secBooks">
 <div class="box" id="ordersBox"><h3>💰 طلبات الشراء</h3><div id="orders"></div></div>
-<div class="box" id="resetsBox" style="border-color:#f59e0b"><h3>🔑 طلبات نسيت كلمة السر</h3><div id="resets"></div></div>
 <div class="box" id="adminBox"><h3>ضيف كتاب أو فيديو</h3>
 <p>هيتخزن على السنة والمادة المختارين فوق</p>
 <input id="title" placeholder="الاسم"><input id="cover" placeholder="لينك صورة الغلاف">
@@ -85,7 +79,6 @@ input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd
 <input id="phone" placeholder="📱 رقم الهاتف">
 <input id="pass" type="password" placeholder="🔒 كلمة السر">
 <button id="doLogin">تسجيل الدخول</button>
-<button onclick="forgotPass()" style="background:#fff;color:#1464d2;border:1px solid #cbd5e1">نسيت كلمة السر؟</button>
 </div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -95,9 +88,6 @@ var OWNER='01044031068',books=[],exams=[],admin=false,db,mode='login',user=null,
 var grade='تانية بكالوريا',subject='الكل';
 var $=id=>document.getElementById(id);
 var GRADES=['أولى ابتدائي','تانية ابتدائي','تالتة ابتدائي','رابعة ابتدائي','خامسة ابتدائي','سادسة ابتدائي','أولى إعدادي','تانية إعدادي','تالتة إعدادي','أولى بكالوريا','تانية بكالوريا','تالتة بكالوريا'];
-var installEvent=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;installBtn.style.display='block'});
-installBtn.onclick=()=>{if(installEvent)installEvent.prompt()};
 function subjectsOf(g){
 if(g.includes('ابتدائي'))return['اللغة العربية','اللغة الإنجليزية','الرياضيات','اكتشف','العلوم','الدراسات الاجتماعية','التربية الدينية','تكنولوجيا المعلومات'];
 if(g.includes('إعدادي'))return['اللغة العربية','اللغة الإنجليزية','الرياضيات','العلوم','الدراسات الاجتماعية','التربية الدينية','الحاسب الآلي'];
@@ -120,22 +110,6 @@ fBooks.className=s=='books'?'on':'';fExams.className=s=='exams'?'on':'';
 fLive.className=s=='live'?'on':''}
 function myPhone(){return user?user.email.split('@')[0]:''}
 function ping(t){fetch('https://ntfy.sh/wolfbooks-youssef-9k4x7q2m',{method:'POST',body:t,headers:{Title:'Wolf Books',Priority:'high'}}).catch(()=>{})}
-async function forgotPass(){
-var ph=phone.value.trim().replace(/\s/g,'');
-if(ph.length<10)return alert('اكتب رقم هاتفك الأول في خانة رقم الهاتف');
-try{await db.collection('resetRequests').add({phone:ph,status:'pending',time:Date.now()})}catch(e){}
-ping('طلب نسيت كلمة السر من '+ph);
-alert('طلبك وصل لصاحب المنصة، هيكلمك واتساب على رقمك');
-window.open('https://wa.me/201044031068?text='+encodeURIComponent('أنا نسيت كلمة السر، رقمي '+ph),'_blank')}
-function loadResets(){db.collection('resetRequests').where('status','==','pending').onSnapshot(s=>{
-resets.innerHTML=s.empty?'مفيش طلبات':'';
-s.forEach(d=>{var o=d.data(),div=document.createElement('div');div.className='person';
-div.textContent='📱 رقم الطالب: '+o.phone;
-var b=document.createElement('button');b.textContent='💬 كلمه واتساب';b.style.background='#25d366';
-b.onclick=()=>window.open('https://wa.me/2'+o.phone+'?text='+encodeURIComponent('أهلا، انت طلبت تغيير كلمة السر في Wolf Books'),'_blank');
-var done=document.createElement('button');done.textContent='✅ خلصت معاه';done.style.background='#64748b';
-done.onclick=()=>db.collection('resetRequests').doc(d.id).update({status:'done'});
-div.appendChild(b);div.appendChild(done);resets.appendChild(div)})})}
 var pTimer,entered=Date.now();
 function presence(phone){if(!db||!phone)return;entered=Date.now();
 var send=()=>db.collection('presence').doc(phone).set({phone:phone,online:true,enteredAt:entered,lastSeen:Date.now()},{merge:true}).catch(()=>{});
@@ -173,26 +147,7 @@ function drawExams(){
 var l=exams.filter(e=>(!e.grade||e.grade==grade)&&(subject=='الكل'||!e.subject||e.subject==subject||e.subject=='الكل'));
 examList.innerHTML=l.length?'':'مفيش اختبارات لسه هنا';
 l.forEach(e=>{var b=document.createElement('button');b.textContent='📝 '+e.title;
-b.onclick=()=>openExam(e);examList.appendChild(b);
-if(admin){
-var ed=document.createElement('button');ed.textContent='✏️ عدل الاختبار';ed.style.background='#f59e0b';
-ed.onclick=async()=>{
-var t=prompt('اسم الاختبار',e.title);if(t===null)return;
-var txt=e.questions.map(q=>[q.q].concat(q.opts).concat([q.ans+1]).join('|')).join('\n');
-var nt=prompt('الأسئلة، كل سؤال سطر: السؤال|اختيار1|اختيار2|اختيار3|اختيار4|رقم الصح',txt);
-if(nt===null)return;
-var lines=nt.trim().split('\n').filter(x=>x.trim()),qs=[];
-for(var i=0;i<lines.length;i++){var p=lines[i].split('|');
-if(p.length!=6)return alert('السطر '+(i+1)+' ناقص، ما اتعدلش');
-qs.push({q:p[0],opts:[p[1],p[2],p[3],p[4]],ans:+p[5]-1})}
-try{await db.collection('exams').doc(e.id).update({title:t,questions:qs});alert('الاختبار اتعدل ✅')}
-catch(err){alert('حصلت مشكلة: '+err.message)}};
-examList.appendChild(ed);
-var del=document.createElement('button');del.textContent='🗑️ امسح الاختبار';del.style.background='red';
-del.onclick=async()=>{if(!confirm('تمسح اختبار "'+e.title+'" خالص؟'))return;
-await db.collection('exams').doc(e.id).delete();alert('اتمسح')};
-examList.appendChild(del);
-}})}
+b.onclick=()=>openExam(e);examList.appendChild(b)})}
 async function createExam(){
 var lines=examQs.value.trim().split('\n').filter(x=>x.trim()),qs=[];
 for(var i=0;i<lines.length;i++){var p=lines[i].split('|');
@@ -229,9 +184,9 @@ books=[];s.forEach(d=>{var b=d.data();b.id=d.id;books.push(b)});show()},
 e=>count.textContent='مش عارف يوصل: '+e.message);
 firebase.auth().onAuthStateChanged(async u=>{
 user=u;myBooks=[];admin=false;
-adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display=resetsBox.style.display='none';
+adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='none';
 if(u){presence(myPhone());logoutBtn.style.display='block';loginPage.style.display='none';
-if(myPhone()==OWNER){admin=true;adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display=resetsBox.style.display='block';loadOrders();loadResults();loadSensor();loadResets()}
+if(myPhone()==OWNER){admin=true;adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='block';loadOrders();loadResults();loadSensor()}
 var firstLoad=true;
 db.collection('purchases').where('uid','==',u.uid).onSnapshot(s=>{
 var oldBooks=myBooks.slice();myBooks=[];
@@ -253,22 +208,20 @@ document.body.appendChild(o);
 firstLoad=false;
 });
 }else{clearInterval(pTimer);logoutBtn.style.display='none';loginPage.style.display='block'}
-show();renderLive();drawExams()});
+show();renderLive()});
 logoutBtn.onclick=()=>firebase.auth().signOut();
 doLogin.onclick=async()=>{
 var ph=phone.value.trim().replace(/\s/g,''),pa=pass.value;
 if(ph.length<10)return alert('اكتب رقم هاتف صح');
 if(pa.length<6)return alert('كلمة السر 6 على الأقل');
-doLogin.textContent='بيسجل دخولك، استنى...';
 try{
-if(mode=='signup'){if(!$('name').value.trim()){doLogin.textContent='إنشاء الحساب';return alert('اكتب اسمك')}
+if(mode=='signup'){if(!$('name').value.trim())return alert('اكتب اسمك');
 var r=await firebase.auth().createUserWithEmailAndPassword(ph+'@wolfbooks.app',pa);
 await db.collection('users').doc(r.user.uid).set({name:$('name').value,phone:ph,time:Date.now()});
-ping('حساب جديد '+ph);loginPage.style.display='none';alert('حسابك اتعمل')}
-else{await firebase.auth().signInWithEmailAndPassword(ph+'@wolfbooks.app',pa);loginPage.style.display='none';alert('دخلت خلاص')}
+ping('حساب جديد '+ph);alert('حسابك اتعمل')}
+else{await firebase.auth().signInWithEmailAndPassword(ph+'@wolfbooks.app',pa);alert('دخلت خلاص')}
 }catch(e){alert(e.code=='auth/email-already-in-use'?'الرقم ليه حساب، سجل دخول':
-e.code=='auth/invalid-credential'?'الرقم أو كلمة السر غلط':'مشكلة: '+e.message)}
-doLogin.textContent=mode=='signup'?'إنشاء الحساب':'تسجيل الدخول'};
+e.code=='auth/invalid-credential'?'الرقم أو كلمة السر غلط':'مشكلة: '+e.message)}};
 async function buyBook(b){
 if(!user){alert('سجل دخول الأول');loginPage.style.display='block';return}
 if(!confirm('سعر "'+b.t+'" '+b.price+' جنيه. حول فودافون كاش 01044031068 واضغط موافق'))return;
@@ -281,4 +234,58 @@ div.innerHTML='<b>'+o.title+'</b><br>'+o.phone+'<br>'+o.price+' جنيه';
 var b=document.createElement('button');b.textContent='✅ الفلوس وصلت، افتحله';b.style.background='#16a34a';
 b.onclick=async()=>{await db.collection('purchases').add({uid:o.uid,phone:o.phone,book:o.book,title:o.title,time:Date.now()});
 await db.collection('orders').doc(d.id).update({status:'done'});alert('اتفتح')};
-var rej=document.createElement('butt
+div.appendChild(b);orders.appendChild(div)})})}
+function loadResults(){db.collection('examResults').orderBy('time','desc').limit(50).onSnapshot(s=>{
+var h='<h4>نتائج الاختبارات</h4>';
+s.forEach(d=>{var r=d.data();h+='<div class="person"><b>'+r.phone+'</b> جاب '+r.score+' من '+r.total+' في '+r.examTitle+'</div>'});
+examResults.innerHTML=h})}
+addBtn.onclick=async()=>{
+if(!title.value.trim())return alert('اكتب الاسم');
+addBtn.disabled=true;
+try{
+var nb={t:title.value,c:cover.value,price:+price.value||0,l:link.value,grade:grade,subject:subject,time:Date.now()};
+var file=pdf.files[0];
+if(!file){await db.collection('books').add(nb)}
+else{
+addBtn.textContent='بيقرا الملف...';
+var data=await new Promise(r=>{var f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(file)});
+var size=500000,total=Math.ceil(data.length/size);
+nb.l='';nb.chunks=total;
+var ref=await db.collection('books').add(nb);
+for(var i=0;i<total;i++){
+addBtn.textContent='بيرفع حتة '+(i+1)+' من '+total+'، استنى وما تقفلش';
+await db.collection('chunks').add({book:ref.id,i:i,d:data.substring(i*size,(i+1)*size)})}}
+title.value=cover.value=price.value=link.value=pdf.value='';
+alert('الكتاب اترفع وظهر لكل الناس في '+grade+' - '+subject);
+}catch(e){alert('حصلت مشكلة: '+e.message)}
+addBtn.disabled=false;addBtn.textContent='➕ ارفع الكتاب'};
+async function openBook(b,btn){
+if(b.chunks){
+btn.textContent='بيجمع الكتاب، استنى...';
+var s=await db.collection('chunks').where('book','==',b.id).get(),parts=[];
+s.forEach(d=>parts.push(d.data()));parts.sort((x,y)=>x.i-y.i);
+var blob=await(await fetch(parts.map(p=>p.d).join(''))).blob();
+window.open(URL.createObjectURL(blob),'_blank');btn.textContent='الدخول'}
+else window.open(b.l,'_blank')}
+function show(){
+count.textContent='عندنا '+books.length+' كتاب وفيديو';
+var l=books.filter(b=>b.t.includes(search.value)&&(!b.grade||b.grade==grade)&&
+(subject=='الكل'||!b.subject||b.subject==subject||b.subject=='الكل')&&b.type!='research');
+list.innerHTML=l.length?'':'<div class="box">مفيش حاجة لسه هنا</div>';
+l.forEach(b=>{var d=document.createElement('div');d.className='book';
+d.innerHTML='<img loading="lazy" src="'+(b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg')+'"><h3>'+b.t+'</h3><p>'+(b.grade||'')+' '+(b.subject||'')+'</p><p style="color:red;font-weight:bold">'+(b.price?b.price+' جنيه':'مجاني')+'</p>';
+var owned=!b.price||admin||myBooks.includes(b.id),btn=document.createElement('button');
+if(owned&&(b.l||b.chunks)){btn.textContent='الدخول';btn.onclick=()=>openBook(b,btn)}
+else if(!owned){btn.textContent='🛒 اشتري بـ '+b.price+' جنيه';btn.style.background='#16a34a';btn.onclick=()=>buyBook(b)}
+else btn.style.display='none';
+d.appendChild(btn);
+if(admin){var x=document.createElement('button');x.textContent='امسح';x.style.background='red';
+x.onclick=async()=>{var s=await db.collection('chunks').where('book','==',b.id).get();
+s.forEach(doc=>doc.ref.delete());db.collection('books').doc(b.id).delete()};
+d.appendChild(x)}
+list.appendChild(d)})}
+</script>
+<script src="cart.js"></script>
+<script src="research.js"></script>
+<script src="control.js"></script>
+</body></html>
