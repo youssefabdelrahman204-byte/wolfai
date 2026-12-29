@@ -1,6 +1,9 @@
 (function(){
 var st=document.createElement('style');
-st.textContent='#sensorBox,#controlBox,#logoutBtn,#deleteMyAccount{display:none!important}';
+st.textContent='#sensorBox,#controlBox,#logoutBtn,#deleteMyAccount{display:none!important}'+
+'body.dark{background:#0f172a!important;color:#e2e8f0!important}'+
+'body.dark .box,body.dark .book,body.dark .person,body.dark .stat{background:#1e293b!important;color:#e2e8f0!important}'+
+'body.dark input,body.dark textarea,body.dark select{background:#0f172a!important;color:#fff!important;border-color:#475569!important}';
 document.head.appendChild(st);
 function start(){
  if(!window.db)return setTimeout(start,500);
@@ -14,6 +17,8 @@ function start(){
   '<input id="notifTitle" placeholder="عنوان التنبيه" style="width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #ccc">'+
   '<textarea id="notifBody" placeholder="اكتب التنبيه هنا" style="width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #ccc"></textarea>'+
   '<button id="sendNotif" style="background:#f59e0b">🔔 ابعت التنبيه لكل الطلبة</button>'+
+  '<h4>🔑 طلبات نسيت كلمة السر</h4><div id="resetList">مفيش طلبات</div>'+
+  '<h4>👥 الحسابات: اطرد أو احذف أي حساب مش عاجبك</h4>'+
   '<div id="controlList">بيحمل...</div>';
  document.getElementById('sensorBox').after(box);
  document.getElementById('sendNotif').onclick=async function(){
@@ -25,6 +30,28 @@ function start(){
   document.getElementById('notifTitle').value='';
   document.getElementById('notifBody').value='';
   alert('التنبيه اتبعت، هيظهر عند كل الطلبة في الجرس 🔔')};
+ db.collection('passwordResets').orderBy('time','desc').limit(50)
+  .onSnapshot(function(s){
+   var list=document.getElementById('resetList');
+   if(!list)return;
+   list.innerHTML=s.empty?'مفيش طلبات':'';
+   s.forEach(function(d){
+    var x=d.data();
+    var div=document.createElement('div');div.className='person';
+    div.innerHTML='<b>📱 '+x.phone+'</b><br><small>'+
+     new Date(x.time).toLocaleString('ar-EG')+'</small>';
+    var wa=document.createElement('button');
+    wa.textContent='💬 كلمه واتساب واتأكد إنه هو';
+    wa.style.background='#16a34a';
+    wa.onclick=function(){
+     window.open('https://wa.me/2'+x.phone+'?text='+
+      encodeURIComponent('السلام عليكم، انت طلبت تغيير كلمة سر منصة الفكرة؟'),'_blank')};
+    div.appendChild(wa);
+    var done=document.createElement('button');
+    done.textContent='✅ خلصت، امسح الطلب';done.style.background='#64748b';
+    done.onclick=async function(){
+     await db.collection('passwordResets').doc(d.id).delete()};
+    div.appendChild(done);list.appendChild(div)})});
  var del=document.createElement('button');
  del.id='deleteMyAccount';del.textContent='🗑️ احذف حسابي نهائيًا';
  del.style.cssText='display:none!important';
@@ -287,6 +314,7 @@ function menuStart(){
  shade.style.cssText='display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10002';
  document.body.appendChild(shade);
  var drawer=document.createElement('div');
+ drawer.id='sideDrawer';
  drawer.style.cssText='position:fixed;top:0;right:0;bottom:0;width:86%;max-width:380px;background:#f4f7fb;z-index:10003;overflow:auto;padding:18px;box-sizing:border-box;transform:translateX(110%);transition:.3s;text-align:right';
  drawer.innerHTML=
   '<button id="menuClose" style="background:#fff;color:#111;width:44px;height:44px;border-radius:50%;font-size:20px">✕</button>'+
@@ -302,6 +330,7 @@ function menuStart(){
   '<input id="editPhone" type="tel" placeholder="اكتب رقمك" style="width:100%;box-sizing:border-box;padding:11px;margin:5px 0 10px;border-radius:10px;border:1px solid #ccc">'+
   '<button id="saveProfile" style="background:#2563eb">💾 احفظ الاسم والرقم</button></div>'+
   '<button id="menuLogin" style="background:#16a34a;margin:6px 0">🔑 تسجيل الدخول</button>'+
+  '<button id="menuDark" style="background:#111827;margin:6px 0">🌙 الوضع الليلي</button>'+
   '<button id="menuControl" style="background:red;margin:6px 0;display:none">🎛️ جهاز التحكم: التنبيهات والحسابات</button>'+
   '<div id="menuControlBox" style="display:none"></div>'+
   '<button id="menuRate" style="background:#f59e0b;margin:6px 0">⭐ تقييم المنصة وآراء الطلبة</button>'+
@@ -310,12 +339,21 @@ function menuStart(){
   '<button id="menuDelete" style="background:#fff;color:red;margin:6px 0">🗑️ احذف حسابي نهائيًا</button>';
  document.body.appendChild(drawer);
  var controlWrap=document.getElementById('menuControlBox');
- controlWrap.appendChild(sensor);
+ var orders=document.getElementById('ordersBox');
+ if(orders)controlWrap.appendChild(orders);
  controlWrap.appendChild(control);
- sensor.style.margin='10px 0';
+ controlWrap.appendChild(sensor);
  control.style.margin='10px 0';
+ sensor.style.margin='10px 0';
  document.getElementById('menuRateBox').appendChild(rate);
  rate.style.margin='10px 0';
+ if(localStorage.getItem('darkMode')=='1'){
+  document.body.classList.add('dark');
+  document.getElementById('menuDark').textContent='☀️ الوضع النهاري'}
+ document.getElementById('menuDark').onclick=function(){
+  var on=document.body.classList.toggle('dark');
+  localStorage.setItem('darkMode',on?'1':'0');
+  this.textContent=on?'☀️ الوضع النهاري':'🌙 الوضع الليلي'};
  function openMenu(){drawer.style.transform='translateX(0)';shade.style.display='block'}
  function closeMenu(){drawer.style.transform='translateX(110%)';shade.style.display='none'}
  btn.onclick=openMenu;
@@ -338,9 +376,10 @@ function menuStart(){
   var b=document.getElementById('menuRateBox');
   b.style.display=b.style.display=='none'?'block':'none'};
  document.getElementById('menuLogin').onclick=function(){
-  closeMenu();window.scrollTo({top:0,behavior:'smooth'});
-  var input=document.querySelector('#phone,input[type="tel"],input[placeholder*="رقم"]');
-  if(input)setTimeout(function(){input.focus()},500)};
+  closeMenu();
+  var lp=document.getElementById('loginPage');
+  if(lp)lp.style.display='block';
+  else window.scrollTo({top:0,behavior:'smooth'})};
  document.getElementById('menuLogout').onclick=function(){
   closeMenu();logout.click()};
  document.getElementById('menuDelete').onclick=function(){
@@ -362,21 +401,4 @@ function menuStart(){
    try{
     var doc=await db.collection('users').doc(user.uid).get();
     if(doc.exists){
-     if(doc.data().name){
-      document.getElementById('menuName').textContent=doc.data().name;
-      document.getElementById('editName').value=doc.data().name}
-     if(doc.data().phone){
-      document.getElementById('menuPhone').textContent='📱 '+doc.data().phone;
-      document.getElementById('editPhone').value=doc.data().phone}
-    }
-   }catch(e){}
-  }
-  if(!window.user){
-   lastUid='';
-   document.getElementById('menuName').textContent='الملف الشخصي';
-   document.getElementById('menuPhone').textContent='سجل دخولك الأول';
-  }
- },1000);
-}
-menuStart();
-})();
+     if(doc.data(
