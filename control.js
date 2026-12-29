@@ -6,8 +6,21 @@ function start(){
  var box=document.createElement('div');
  box.className='box';box.id='controlBox';box.style.display='none';
  box.style.borderColor='red';
- box.innerHTML='<h3>🎛️ جهاز التحكم</h3><div id="controlList">بيحمل...</div>';
+ box.innerHTML='<h3>🎛️ جهاز التحكم</h3>'+
+  '<h4>🔔 ابعت تنبيه للطلبة</h4>'+
+  '<input id="notifTitle" placeholder="عنوان التنبيه" style="width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #ccc">'+
+  '<textarea id="notifBody" placeholder="اكتب التنبيه هنا" style="width:100%;padding:10px;margin:5px 0;border-radius:10px;border:1px solid #ccc"></textarea>'+
+  '<button id="sendNotif" style="background:#f59e0b">🔔 ابعت التنبيه لكل الطلبة</button>'+
+  '<div id="controlList">بيحمل...</div>';
  document.getElementById('sensorBox').after(box);
+ document.getElementById('sendNotif').onclick=async function(){
+  var t=document.getElementById('notifTitle').value.trim();
+  var b=document.getElementById('notifBody').value.trim();
+  if(!t&&!b)return alert('اكتب التنبيه الأول');
+  await db.collection('notifications').add({title:t,body:b,time:Date.now()});
+  document.getElementById('notifTitle').value='';
+  document.getElementById('notifBody').value='';
+  alert('التنبيه اتبعت، هيظهر عند كل الطلبة في الجرس 🔔')};
  var del=document.createElement('button');
  del.id='deleteMyAccount';del.textContent='🗑️ احذف حسابي نهائيًا';
  del.style.background='#fff';del.style.color='red';del.style.display='none';
@@ -103,4 +116,44 @@ function fix(){
 fix();
 new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});
 setInterval(fix,1000);
+})();
+
+(function(){
+function bellStart(){
+ if(!window.db)return setTimeout(bellStart,500);
+ var btn=document.createElement('button');
+ btn.id='bellBtn';
+ btn.innerHTML='🔔<span id="bellCount" style="display:none;position:absolute;top:-5px;left:-5px;background:red;color:#fff;border-radius:50%;padding:2px 7px;font-size:12px">0</span>';
+ btn.style.cssText='position:fixed;top:15px;left:15px;z-index:9999;width:52px;height:52px;border-radius:50%;background:#fff;font-size:24px;box-shadow:0 2px 10px rgba(0,0,0,.25)';
+ document.body.appendChild(btn);
+ var panel=document.createElement('div');
+ panel.id='bellPanel';
+ panel.style.cssText='display:none;position:fixed;top:75px;left:15px;right:15px;max-width:420px;z-index:9999;background:#fff;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.3);padding:15px;max-height:70vh;overflow:auto;text-align:right';
+ panel.innerHTML='<h3>🔔 التنبيهات</h3><div id="bellList">مفيش تنبيهات لسه</div>';
+ document.body.appendChild(panel);
+ var items=[];
+ btn.onclick=function(){
+  panel.style.display=panel.style.display=='none'?'block':'none';
+  if(panel.style.display=='block'&&items.length){
+   localStorage.setItem('notifSeen',items[0].time);
+   drawBell()}};
+ function drawBell(){
+  var seen=+localStorage.getItem('notifSeen')||0;
+  var unread=items.filter(function(x){return x.time>seen}).length;
+  var c=document.getElementById('bellCount');
+  c.textContent=unread;
+  c.style.display=unread?'block':'none';
+  var list=document.getElementById('bellList');
+  list.innerHTML=items.length?'':'مفيش تنبيهات لسه';
+  items.forEach(function(x){
+   var d=document.createElement('div');
+   d.style.cssText='border-bottom:1px solid #eee;padding:10px 0';
+   d.innerHTML='<b>'+(x.title||'تنبيه')+'</b><br>'+(x.body||'')+
+    '<br><small style="color:#888">'+new Date(x.time).toLocaleString('ar-EG')+'</small>';
+   list.appendChild(d)})}
+ db.collection('notifications').orderBy('time','desc').limit(30)
+  .onSnapshot(function(s){
+   items=[];s.forEach(function(d){items.push(d.data())});drawBell()});
+}
+bellStart();
 })();
