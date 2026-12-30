@@ -291,5 +291,47 @@ list.appendChild(d)})}
   <script src="extras.js?v=3"></script>
   <script src="support.js?v=1"></script>
   <script src="wallet.js?v=3"></script>
-  <script src="ai.js?v=5"></script>
+<script src="ai.js?v=5"></script>
+<script>
+(function () {
+  function hookBookBuyButtons() {
+    if (!window.walletAPI || !window.firebase || !window.db) return;
+    var u = firebase.auth && firebase.auth().currentUser;
+    if (!u) return;
+
+    document.querySelectorAll('button').forEach(function (btn) {
+      if (btn.dataset.wfBound) return;
+      var txt = (btn.textContent || '').trim();
+      var m = txt.match(/اشتري\s*بـ?\s*(\d+)/i);
+      if (!m) return;
+
+      btn.dataset.wfBound = '1';
+      btn.addEventListener('click', function (e) {
+        var price = Number(m[1] || 0);
+        if (price <= 0) return;
+
+        var card = btn.closest('.box, .book, .card, div') || document.body;
+        var titleEl = card.querySelector('h3, h4, b, strong');
+        var title = titleEl ? titleEl.textContent.trim() : 'كتاب';
+
+        var bal = window.walletAPI.getBalance ? Number(window.walletAPI.getBalance()) : 0;
+        if (bal < price) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert('رصيد محفظتك (' + bal + ' جنيه) أقل من سعر "' + title + '" (' + price + ' جنيه). اشحن فودافون كاش 01044031068 الأول.');
+          return;
+        }
+
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (confirm('تشتري "' + title + '" بـ ' + price + ' جنيه من رصيد محفظتك (' + bal + ' جنيه)؟')) {
+          window.walletAPI.buyWithWallet({ id: title, t: title, price: price }, false);
+        }
+      }, true);
+    });
+  }
+
+  setInterval(hookBookBuyButtons, 700);
+})();
+</script>
 </body></html>
