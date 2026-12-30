@@ -1,9 +1,24 @@
 (function(){
 var myName='',history=[];
 function clean(t){
-return t.replace(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g,'')
-.replace(/\b[A-Za-z]{2,}\b/g,'')
-.replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+return (t||'').replace(/[\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/g,'')
+.replace(/\b[A-Za-z]{3,}\b/g,'').replace(/[ \t]{2,}/g,' ').trim();
+}
+function okArabic(t){
+var ar=(t.match(/[\u0600-\u06ff]/g)||[]).length;
+var all=(t.match(/[A-Za-z\u0600-\u06ff]/g)||[]).length;
+return ar>15&&all>0&&ar/all>0.75;
+}
+function fallback(q){
+var n=q.replace(/[إأآ]/g,'ا').replace(/ة/g,'ه');
+if(n.includes('سلام'))return 'وعليكم السلام ورحمة الله وبركاته، أهلا بيك في منصة الفكرة. أقدر أساعدك في ايه النهاردة؟';
+if(n.includes('انت مين')||n.includes('اسمك'))return 'أنا مساعد دعم منصة الفكرة، موجود هنا عشان أساعدك في الكتب والأبحاث والفيديوهات والجداول وأي حاجة تخص حسابك.';
+if(n.includes('بحث'))return 'حاضر، تحت أمرك. البحث لمادة ايه وسنة كام، وميعاد تسليمه امتى؟ قولي التفاصيل دي وهنسجله باسمك ونطمنك عليه.';
+if(n.includes('جدول'))return 'حاضر. جدول سنة كام ومادة ايه؟ قولي وأنا أقولك موجود عندنا ولا هنرفعه ليك.';
+if(n.includes('فيديو')||n.includes('محاضر'))return 'حاضر. المحاضرة لمادة ايه وسنة كام؟ قولي اسمها أو المادة وأنا أقولك موجودة ولا لسه.';
+if(n.includes('اشتري')||n.includes('ادفع')||n.includes('كاش'))return 'الشراء سهل ومتقلقش: دوس زرار اشتري تحت الكتاب، وحول فودافون كاش على 01044031068. طلبك هيتسجل باسمك ورقمك، وبعد موافقة الإدارة الكتاب هيتفتح لوحده ويظهر في مشترياتي.';
+if(n.includes('كتاب'))return 'حاضر. الكتاب لمادة ايه وسنة كام؟ قولي اسمه أو المادة وأنا أطلعهولك من المنصة.';
+return 'أنا معاك وسامعك. قولي بس سؤالك يخص كتاب ولا بحث ولا فيديو ولا جدول، وسنة كام ومادة ايه، وأنا أرد عليك على طول.';
 }
 setInterval(function(){
 try{
@@ -11,48 +26,35 @@ var u=firebase.auth().currentUser;
 if(u&&!myName&&window.db)db.collection('users').doc(u.uid).get().then(function(d){if(d.exists)myName=d.data().name||''});
 }catch(e){}
 var old=document.getElementById('botSend');
-if(!old||old.dataset.ai3)return;
+if(!old||old.dataset.ai4)return;
 var inp=document.getElementById('botIn');
 var newInp=inp.cloneNode();newInp.id='botIn';inp.replaceWith(newInp);
-var btn=old.cloneNode(true);btn.id='botSend';btn.dataset.ai3='1';old.replaceWith(btn);
+var btn=old.cloneNode(true);btn.id='botSend';btn.dataset.ai4='1';old.replaceWith(btn);
 function add(t,me){
 var m=document.getElementById('botMsgs'),d=document.createElement('div');
 d.style.cssText='margin:8px 0;padding:10px 12px;border-radius:14px;max-width:88%;white-space:pre-wrap;line-height:1.8;'+(me?'background:#7c3aed;color:#fff;margin-right:auto':'background:#fff;border:1px solid #e2e8f0');
 d.textContent=t;m.appendChild(d);m.scrollTop=m.scrollHeight;return d;
 }
+async function askAI(q){
+var booksList=(window.books||[]).slice(0,30).map(function(b){
+return b.t+'، '+(b.grade||'')+'، '+(b.subject||'')+'، '+(b.price?b.price+' جنيه':'مجاني');
+}).join(' | ');
+var prompt='انت موظف دعم مهذب في منصة تعليمية مصرية اسمها منصة الفكرة. اكتب بالعربي المصري المهذب فقط وممنوع أي حروف أجنبية. رد على سؤال الطالب بس بجمل قصيرة واضحة، ومتشرحش طريقة تفكيرك. لو سلم رد السلام، ولو سألك انت مين عرف نفسك، ولو طلب بحث أو كتاب أو جدول اسأله عن السنة والمادة وميعاد التسليم وطمنه إن طلبه هيتسجل باسمه. الشراء فودافون كاش 01044031068 وبعد الموافقة الكتاب بيتفتح ويظهر في مشترياتي. اسم الطالب '+(myName||'مش معروف')+'. الموجود في المنصة: '+booksList+'. كلامكم اللي فات: '+history.slice(-4).join(' / ')+'. الطالب بيقول دلوقتي: '+q;
+for(var i=0;i<2;i++){
+try{
+var r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai');
+var t=clean(await r.text());
+if(okArabic(t))return t;
+}catch(e){}
+}
+return fallback(q);
+}
 async function send(){
 var q=newInp.value.trim();if(!q)return;
 newInp.value='';add(q,true);
 var wait=add('حاضر، ثانية واحدة...');
-var booksList=(window.books||[]).slice(0,40).map(function(b){
-return '- '+b.t+' | '+(b.grade||'')+' | '+(b.subject||'')+' | '+(b.price?b.price+' جنيه':'مجاني');
-}).join('\n');
-var system='انت موظف دعم مهذب في منصة تعليمية مصرية اسمها منصة الفكرة. '
-+'اكتب بالعربي المصري المهذب فقط، ممنوع تكتب أي كلمة بحروف إنجليزية أو أي لغة تانية نهائيا. '
-+'رد على سؤال الطالب بس، بجمل قصيرة وواضحة ومرتبة، من غير تكرار ومن غير ما تشرح انت بتفكر ازاي. '
-+'لو سلم عليك رد السلام واسأله تقدر تساعده في ايه. لو سألك انت مين عرف نفسك ببساطة. '
-+'لو طلب كتاب أو بحث أو جدول أو فيديو، طمنه إن طلبه هيتسجل باسمه ورقمه واسأله عن السنة والمادة وميعاد التسليم لو ناقصين. '
-+'متخترعش سعر أو ميعاد أو محتوى مش موجود في المعلومات دي: الشراء بتحويل فودافون كاش على 01044031068 وبعد موافقة الإدارة الكتاب بيتفتح لوحده ويظهر في مشترياتي من التلات شرط اللي فوق. نسيان كلمة السر من زرار نسيت كلمة السر اللي عليه مفتاح. '
-+'اسم الطالب: '+(myName||'مش معروف')+'. النهاردة: '+new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'. '
-+'الحاجات الموجودة في المنصة:\n'+booksList;
-var msgs=[{role:'system',content:system},
-{role:'user',content:'السلام عليكم'},
-{role:'assistant',content:'وعليكم السلام ورحمة الله وبركاته، أهلا بيك في منصة الفكرة. أقدر أساعدك في ايه النهاردة؟'},
-{role:'user',content:'انت مين'},
-{role:'assistant',content:'أنا مساعد دعم منصة الفكرة، موجود هنا عشان أساعدك في الكتب والأبحاث والفيديوهات والجداول وأي حاجة تخص حسابك.'},
-{role:'user',content:'عايز بحث'},
-{role:'assistant',content:'حاضر، تحت أمرك. البحث لمادة ايه وسنة كام، وميعاد تسليمه امتى؟ قولي التفاصيل دي وهنسجله باسمك ونطمنك عليه.'}];
-history.slice(-6).forEach(function(h){msgs.push(h)});
-msgs.push({role:'user',content:q});
-try{
-var r=await fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs,model:'openai'})});
-var t=clean(await r.text());
-wait.textContent=t&&t.length>2?t:'أنا آسف، الرد اتأخر عليا. ممكن تبعت سؤالك تاني؟';
-history.push({role:'user',content:q});
-history.push({role:'assistant',content:wait.textContent});
-}catch(e){
-wait.textContent='أنا آسف، حصلت مشكلة لحظية عندي. جرب تبعت تاني بعد شوية، ولو الموضوع مستعجل كلمنا من زرار الدعم الأخضر.';
-}
+wait.textContent=await askAI(q);
+history.push('الطالب: '+q);history.push('الدعم: '+wait.textContent);
 var m=document.getElementById('botMsgs');m.scrollTop=m.scrollHeight;
 }
 btn.onclick=send;
