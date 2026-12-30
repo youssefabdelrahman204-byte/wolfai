@@ -293,4 +293,88 @@ list.appendChild(d)})}
   <script src="wallet.js?v=3"></script>
 <script src="ai.js?v=5"></script>
   <script src="ui-wallet.js?v=1"></script>
-</body></
+  <script>
+(function () {
+  function getWalletBalance() {
+    var txt = (document.getElementById('yaBalText') && document.getElementById('yaBalText').textContent) || '0';
+    var n = Number(String(txt).replace(/[^\d.]/g, ''));
+    return isNaN(n) ? 0 : n;
+  }
+
+  async function directWalletBuy(item) {
+    var u = window.firebase && firebase.auth && firebase.auth().currentUser;
+    if (!u || !window.db) {
+      alert('سجل دخول الأول');
+      return false;
+    }
+
+    var price = Number(item.price || 0);
+    var id = String(item.id || item.t || 'item');
+    var title = item.t || item.title || 'كورس';
+    var phone = u.email ? u.email.split('@')[0] : '';
+    var userRef = db.collection('users').doc(u.uid);
+
+    try {
+      await db.runTransaction(async function (tx) {
+        var snap = await tx.get(userRef);
+        var bal = Number((snap.exists && snap.data().walletBalance) || 0);
+        if (bal < price) throw new Error('LOW_BAL');
+
+        tx.set(userRef, { walletBalance: bal - price }, { merge: true });
+        tx.set(db.collection('purchases').doc(u.uid + '_' + id), {
+          uid: u.uid,
+          phone: phone,
+          book: id,
+          title: title,
+          price: price,
+          unlocked: true,
+          paidVia: 'wallet',
+          time: Date.now()
+        }, { merge: true });
+        tx.set(db.collection('walletTx').doc(), {
+          uid: u.uid,
+          type: 'purchase',
+          amount: -price,
+          itemId: id,
+          title: title,
+          time: Date.now()
+        });
+      });
+
+      if (typeof window.myBooks !== 'undefined' && Array.isArray(window.myBooks)) {
+        if (window.myBooks.indexOf(id) === -1) window.myBooks.push(id);
+      }
+      if (typeof window.show === 'function') window.show();
+      if (typeof window.renderLive === 'function') window.renderLive();
+      alert('تم الخصم من محفظتك والفتح التلقائي تم ✅');
+      return true;
+    } catch (e) {
+      if (e && e.message === 'LOW_BAL') {
+        alert('رصيدك مش كافي للشراء. دوس "تحويل 010" واشحن محفظتك الأول.');
+        return false;
+      }
+      alert('حصلت مشكلة في الخصم: ' + (e && e.message ? e.message : e));
+      return false;
+    }
+  }
+
+  // لو السلة بتنده على شراء من المحفظة، نضمن إنها تخصم من الرصيد وتفتح فوراً
+  window.yaDirectWalletBuy = directWalletBuy;
+
+  // استبدال buyBook القديم عشان ما يطلبش تحويل 010 لو الرصيد كافي
+  var origBuyBook = window.buyBook;
+  window.buyBook = async function (b) {
+    if (!b) return;
+    var price = Number(b.price || 0);
+    if (price <= 0) {
+      return directWalletBuy(Object.assign({}, b, { price: 0 }));
+    }
+    var bal = getWalletBalance();
+    if (bal >= price) {
+      return directWalletBuy(b);
+    }
+    alert('رصيدك (' + bal + ' جنيه) أقل من سعر "' + (b.t || 'الكورس') + '" (' + price + ' جنيه). دوس "تحويل 010" لشحن المحفظة.');
+  };
+})();
+</script>
+</body></html>
