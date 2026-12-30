@@ -3,61 +3,80 @@
 <title>Wolf Books</title>
 <link rel="icon" href="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg">
 <style>
-*{box-sizing:border-box}body{font-family:Arial;background:#eef2f7;margin:0;padding-bottom:80px}
-.top{background:linear-gradient(135deg,#58b368,#1464d2);color:#fff;text-align:center;padding:20px;font-weight:bold;font-size:22px}
-.top img{width:70px;height:70px;border-radius:50%;object-fit:cover}
-main{max-width:900px;margin:auto;padding:14px}
-button{width:100%;padding:14px;border:0;border-radius:14px;background:#1464d2;color:#fff;font-weight:bold;font-size:16px;margin:5px 0}
-input,select,textarea{width:100%;padding:14px;margin:6px 0;border:1px solid #cbd5e1;border-radius:14px;font-size:16px;font-family:Arial}
-.box,.book{background:#fff;padding:15px;border-radius:18px;margin:12px 0;border:2px solid #38bdf8}
-.book img{width:100%;height:220px;object-fit:cover;border-radius:16px}
+*{box-sizing:border-box}body{font-family:Arial;background:#f3f6fb;margin:0;padding-right:230px;color:#172033}
+.top{position:fixed;right:0;top:0;width:230px;height:100vh;background:#0b4f8a;color:#fff;padding:20px 14px;z-index:60;overflow:auto;text-align:center}
+.top img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff}
+.top b{font-size:21px}.top small{opacity:.85}
+.top button{display:block;width:100%;margin:9px 0;padding:13px;border:0;border-radius:12px;background:rgba(255,255,255,.13);color:#fff;font-weight:bold;font-size:16px;text-align:right;cursor:pointer}
+.top button:hover{background:#58b368}
+.greenbar{position:sticky;top:0;z-index:40;background:#58b368;color:#fff;padding:14px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:bold}
+.greenbar input{flex:1;max-width:520px}
+main{max-width:1150px;margin:auto;padding:20px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:#1464d2;color:#fff;font-weight:bold;font-size:16px;margin:5px 0;cursor:pointer}
+input,select,textarea{width:100%;padding:13px;margin:6px 0;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;font-family:Arial;background:#fff}
+.banner{background:linear-gradient(135deg,#0b4f8a,#58b368);color:#fff;border-radius:20px;padding:24px;margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.stat{background:#fff;border-radius:18px;padding:20px;text-align:center;box-shadow:0 4px 18px #0001}
+.stat b{font-size:30px;color:#0b4f8a;display:block}
+.progress{background:#e2e8f0;height:14px;border-radius:20px;overflow:hidden}.progress i{display:block;height:100%;width:15%;background:#58b368}
+.box{background:#fff;padding:18px;border-radius:18px;margin:14px 0;box-shadow:0 4px 18px #0001}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.book{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #0002;padding-bottom:14px}
+.book img{width:100%;height:190px;object-fit:cover}
+.book h3,.book p{margin:10px 14px}.book button{width:calc(100% - 28px);margin:6px 14px}
 .scroll{display:flex;gap:8px;overflow-x:auto;padding:8px 0}
 .scroll button{width:auto;white-space:nowrap;background:#fff;color:#000;border:1px solid #ccc}
 .scroll button.on,.subjects button.on,.folders button.on{background:#58b368;color:#fff}
-.subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.subjects button{background:#fff;color:#000;border:2px solid #58b368;padding:18px 6px}
-.folders{display:flex;gap:10px}.folders button{flex:1;background:#fff;color:#000;border:2px solid #cbd5e1;padding:18px 6px}
+.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.subjects button{background:#fff;color:#000;border:2px solid #58b368;padding:16px 6px}
+.folders{display:flex;gap:10px}.folders button{flex:1;background:#fff;color:#000;border:2px solid #cbd5e1}
 #adminBox,#examAdmin,#liveAdmin,#ordersBox,#sensorBox{display:none}
 .qbox,.person{background:#fff7ed;border-radius:14px;padding:12px;margin:10px 0}
 .qbox label{display:block;padding:8px}
 #liveFrame{width:100%;height:500px;border:0;display:none;background:#000}
-.support{position:fixed;bottom:18px;left:18px;background:#25d366;color:#fff;padding:15px 22px;border-radius:40px;text-decoration:none;font-weight:bold}
-#loginPage{display:block;position:fixed;inset:0;background:#eef2f7;z-index:50;padding:16px;overflow-y:auto}
+.support{position:fixed;bottom:18px;left:18px;background:#25d366;color:#fff;padding:14px 20px;border-radius:40px;text-decoration:none;font-weight:bold;z-index:70}
+#loginPage{display:block;position:fixed;inset:0;background:#eef2f7;z-index:100;padding:16px;overflow-y:auto}
 .loginCard{background:#fff;border-radius:24px;padding:24px;max-width:500px;margin:20px auto;text-align:center}
-  body{padding-right:215px;background:#f3f6fb}
-.top{position:fixed;right:0;top:0;width:205px;height:100vh;overflow:auto;background:#0b4f8a;color:#fff;text-align:right;padding:18px 12px;z-index:50;border-radius:0}
-.top h1{font-size:24px;margin:8px 0}
-.top p{font-size:13px;opacity:.9}
-.top button{display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:bold;text-align:right}
-.top select{width:100%;padding:11px;border-radius:10px;border:0;margin:8px 0}
-main{max-width:1100px;margin:auto;padding:18px}
-@media(max-width:700px){body{padding-right:82px}.top{width:76px;padding:12px 7px}.top h1{font-size:15px}.top p{display:none}.top button{font-size:12px;padding:10px 4px;text-align:center}}
-  @media(max-width:700px){body{padding-right:0!important}.top{position:relative!important;width:auto!important;height:auto!important;padding:16px!important;text-align:center!important}.top h1{font-size:26px!important}.top p{display:block!important}}
+footer{text-align:center;color:#64748b;padding:28px}
+@media(max-width:800px){body{padding-right:0;padding-bottom:72px}.top{top:auto;bottom:0;width:100%;height:66px;padding:7px;display:flex;gap:6px;overflow:hidden}.top img,.top b,.top small,.top br{display:none}.top button{text-align:center;font-size:13px;padding:10px 2px;margin:0}.stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px 4px}.stat b{font-size:22px}#list{grid-template-columns:1fr}.subjects{grid-template-columns:1fr 1fr}main{padding:12px}.greenbar{padding:10px}}
 </style></head><body>
 <div class="top"><img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg"><br>
-🎓 منصة Wolf Books التعليمية 🐺<br><small>ابتدائي • إعدادي • بكالوريا 2027</small></div>
+<b>🐺 Wolf Books</b><br><small>ابتدائي • إعدادي • بكالوريا 2027</small>
+<button onclick="showSec('books');scrollTo(0,0)">🏠 الرئيسية</button>
+<button onclick="showSec('books');document.getElementById('list').scrollIntoView()">📚 الكورسات</button>
+<button onclick="showSec('exams')">📝 الاختبارات</button>
+<button onclick="showSec('live')">🔴 اللايفات</button>
+<button onclick="document.getElementById('grades').scrollIntoView()">🎓 اختار سنتك</button>
+</div>
+<div class="greenbar"><span>أهلاً بيك 👋</span><input id="search" placeholder="ابحث عن كورس 🔍"><span>💰 المحفظة</span></div>
 <main>
+<div class="banner"><h2>اشحن واشترك في كورساتك</h2><p>اختار سنتك ومادتك وابدأ المذاكرة على طول</p></div>
+<div class="stats">
+<div class="stat"><b id="statAll">0</b>كورسات موجودة</div>
+<div class="stat"><b id="statMine">0</b>كورساتي</div>
+<div class="stat"><b>15%</b>تقدمك</div>
+</div>
+<div class="box"><h3>📈 نشاطك التعليمي</h3><div class="progress"><i></i></div><p>كمل مذاكرة عشان تقدمك يزيد</p></div>
 <div class="box"><h3>اختار سنتك 👇</h3><div class="scroll" id="grades"></div>
 <h3 id="subjectTitle"></h3><div class="subjects" id="subjects"></div>
 <p id="count">بيحمل...</p></div>
 <button id="logoutBtn" style="display:none;background:#fff;color:red">تسجيل الخروج</button>
-<div class="box" id="sensorBox" style="border-color:#f59e0b">
-<h3>👀 جهاز الاستشعار</h3>
+<div class="box" id="sensorBox"><h3>👀 جهاز الاستشعار</h3>
 <p id="usersCount">بيحمل المسجلين...</p><div id="usersList"></div>
 <p id="presenceCount"></p><div id="presenceList"></div></div>
 <div class="folders">
-<button id="fBooks" class="on" onclick="showSec('books')">📚 الكتب</button>
+<button id="fBooks" class="on" onclick="showSec('books')">📚 الكورسات</button>
 <button id="fExams" onclick="showSec('exams')">📝 الاختبارات</button>
 <button id="fLive" onclick="showSec('live')">🔴 اللايفات</button>
 </div>
-<div id="secLive" style="display:none"><div class="box" style="border-color:red">
+<div id="secLive" style="display:none"><div class="box">
 <h3>🔴 اللايفات</h3><div id="liveArea">مفيش لايف دلوقتي</div>
 <iframe id="liveFrame" allow="camera;microphone;fullscreen;display-capture;autoplay"></iframe>
 <div id="liveAdmin"><input id="liveTitle" placeholder="اسم المحاضرة">
 <input id="livePrice" type="number" placeholder="السعر، صفر لو مجاني">
 <button onclick="startLive()" style="background:red">🔴 ابدأ اللايف</button>
 <button onclick="stopLive()" style="background:#64748b">اقفل اللايف</button></div></div></div>
-<div id="secExams" style="display:none"><div class="box" style="border-color:#58b368">
+<div id="secExams" style="display:none"><div class="box">
 <h3>📝 الاختبارات</h3><div id="examList">بيحمل...</div><div id="examArea"></div>
 <div id="examAdmin"><input id="examTitle" placeholder="اسم الاختبار">
 <p>كل سؤال سطر: السؤال|اختيار1|اختيار2|اختيار3|اختيار4|رقم الصح</p>
@@ -71,17 +90,17 @@ main{max-width:1100px;margin:auto;padding:18px}
 <input id="title" placeholder="الاسم"><input id="cover" placeholder="لينك صورة الغلاف">
 <input id="price" type="number" placeholder="السعر، صفر لو مجاني">
 <input id="link" placeholder="لينك الكتاب أو الفيديو">
-<p>أو اختار ملف PDF من موبايلك، مهما كان حجمه:</p>
+<p>أو اختار ملف PDF من موبايلك:</p>
 <input id="pdf" type="file" accept="application/pdf">
 <button id="addBtn" style="background:#58b368">➕ ارفع الكتاب</button></div>
-<input id="search" placeholder="ابحث هنا 🔍"><div id="list"></div>
+<h2>📚 الكورسات</h2><div id="list"></div>
 </div>
+<footer>🐺 Wolf Books © 2027</footer>
 </main>
 <a class="support" href="https://wa.me/201044031068" target="_blank">💬 الدعم</a>
 <div id="loginPage"><div class="loginCard">
 <img src="https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg" style="width:80px;height:80px;border-radius:50%;object-fit:cover">
-<h2>🐺 Wolf Books</h2>
-<p>سجل دخولك عشان تدخل المنصة</p>
+<h2>🐺 Wolf Books</h2><p>سجل دخولك عشان تدخل المنصة</p>
 <div style="display:flex;gap:8px"><button id="tabLogin">تسجيل الدخول</button>
 <button id="tabSignup" style="background:#e2e8f0;color:#000">إنشاء حساب</button></div>
 <input id="name" placeholder="👤 اسمك" style="display:none">
@@ -191,31 +210,13 @@ exams=[];s.forEach(d=>{var e=d.data();e.id=d.id;exams.push(e)});drawExams()});
 db.collection('books').orderBy('time','desc').limit(100).onSnapshot(s=>{
 books=[];s.forEach(d=>{var b=d.data();b.id=d.id;books.push(b)});show()},
 e=>count.textContent='مش عارف يوصل: '+e.message);
-firebase.auth().onAuthStateChanged(async u=>{
+firebase.auth().onAuthStateChanged(u=>{
 user=u;myBooks=[];admin=false;
 adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='none';
 if(u){presence(myPhone());logoutBtn.style.display='block';loginPage.style.display='none';
 if(myPhone()==OWNER){admin=true;adminBox.style.display=examAdmin.style.display=liveAdmin.style.display=ordersBox.style.display=sensorBox.style.display='block';loadOrders();loadResults();loadSensor()}
-var firstLoad=true;
 db.collection('purchases').where('uid','==',u.uid).onSnapshot(s=>{
-var oldBooks=myBooks.slice();myBooks=[];
-s.forEach(d=>myBooks.push(d.data().book));
-show();renderLive();
-if(!firstLoad){
-var newId=myBooks.find(id=>!oldBooks.includes(id));
-if(newId){
-var b=books.find(x=>x.id==newId);
-var o=document.createElement('div');
-o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
-o.innerHTML='<div style="background:#fff;padding:24px;border-radius:20px;text-align:center;max-width:400px;width:100%"><h2>✅ تمت الموافقة</h2><p>الكتاب بقى بتاعك</p></div>';
-var openBtn=document.createElement('button');
-openBtn.textContent='📚 افتح الكتاب دلوقتي';
-openBtn.onclick=()=>{o.remove();if(b)openBook(b,openBtn);else{showSec('live');renderLive()}};
-o.firstChild.appendChild(openBtn);
-document.body.appendChild(o);
-}}
-firstLoad=false;
-});
+myBooks=[];s.forEach(d=>myBooks.push(d.data().book));show();renderLive()});
 }else{clearInterval(pTimer);logoutBtn.style.display='none';loginPage.style.display='block'}
 show();renderLive()});
 logoutBtn.onclick=()=>firebase.auth().signOut();
@@ -271,119 +272,4 @@ addBtn.disabled=false;addBtn.textContent='➕ ارفع الكتاب'};
 async function openBook(b,btn){
 if(b.chunks){
 btn.textContent='بيجمع الكتاب، استنى...';
-var s=await db.collection('chunks').where('book','==',b.id).get(),parts=[];
-s.forEach(d=>parts.push(d.data()));parts.sort((x,y)=>x.i-y.i);
-var blob=await(await fetch(parts.map(p=>p.d).join(''))).blob();
-window.open(URL.createObjectURL(blob),'_blank');btn.textContent='الدخول'}
-else window.open(b.l,'_blank')}
-function show(){
-count.textContent='عندنا '+books.length+' كتاب وفيديو';
-var l=books.filter(b=>b.t.includes(search.value)&&(!b.grade||b.grade==grade)&&
-(subject=='الكل'||!b.subject||b.subject==subject||b.subject=='الكل')&&b.type!='research');
-list.innerHTML=l.length?'':'<div class="box">مفيش حاجة لسه هنا</div>';
-l.forEach(b=>{var d=document.createElement('div');d.className='book';
-d.innerHTML='<img loading="lazy" src="'+(b.c||'https://i.postimg.cc/yN11Hjfz/IMG-20261221-WA0009.jpg')+'"><h3>'+b.t+'</h3><p>'+(b.grade||'')+' '+(b.subject||'')+'</p><p style="color:red;font-weight:bold">'+(b.price?b.price+' جنيه':'مجاني')+'</p>';
-var owned=!b.price||admin||myBooks.includes(b.id),btn=document.createElement('button');
-if(owned&&(b.l||b.chunks)){btn.textContent='الدخول';btn.onclick=()=>openBook(b,btn)}
-else if(!owned){btn.textContent='🛒 اشتري بـ '+b.price+' جنيه';btn.style.background='#16a34a';btn.onclick=()=>buyBook(b)}
-else btn.style.display='none';
-d.appendChild(btn);
-if(admin){var x=document.createElement('button');x.textContent='امسح';x.style.background='red';
-x.onclick=async()=>{var s=await db.collection('chunks').where('book','==',b.id).get();
-s.forEach(doc=>doc.ref.delete());db.collection('books').doc(b.id).delete()};
-d.appendChild(x)}
-list.appendChild(d)})}
-</script>
-<script src="cart.js?v=2"></script>
-<script src="research.js"></script>
-<script src="control.js"></script>
-  <script src="extras.js?v=3"></script>
-  <script src="support.js?v=1"></script>
-  <script src="wallet.js?v=3"></script>
-<script src="ai.js?v=5"></script>
-  <script src="ui-wallet.js?v=1"></script>
-  <script>
-(function () {
-  function getWalletBalance() {
-    var txt = (document.getElementById('yaBalText') && document.getElementById('yaBalText').textContent) || '0';
-    var n = Number(String(txt).replace(/[^\d.]/g, ''));
-    return isNaN(n) ? 0 : n;
-  }
-
-  async function directWalletBuy(item) {
-    var u = window.firebase && firebase.auth && firebase.auth().currentUser;
-    if (!u || !window.db) {
-      alert('سجل دخول الأول');
-      return false;
-    }
-
-    var price = Number(item.price || 0);
-    var id = String(item.id || item.t || 'item');
-    var title = item.t || item.title || 'كورس';
-    var phone = u.email ? u.email.split('@')[0] : '';
-    var userRef = db.collection('users').doc(u.uid);
-
-    try {
-      await db.runTransaction(async function (tx) {
-        var snap = await tx.get(userRef);
-        var bal = Number((snap.exists && snap.data().walletBalance) || 0);
-        if (bal < price) throw new Error('LOW_BAL');
-
-        tx.set(userRef, { walletBalance: bal - price }, { merge: true });
-        tx.set(db.collection('purchases').doc(u.uid + '_' + id), {
-          uid: u.uid,
-          phone: phone,
-          book: id,
-          title: title,
-          price: price,
-          unlocked: true,
-          paidVia: 'wallet',
-          time: Date.now()
-        }, { merge: true });
-        tx.set(db.collection('walletTx').doc(), {
-          uid: u.uid,
-          type: 'purchase',
-          amount: -price,
-          itemId: id,
-          title: title,
-          time: Date.now()
-        });
-      });
-
-      if (typeof window.myBooks !== 'undefined' && Array.isArray(window.myBooks)) {
-        if (window.myBooks.indexOf(id) === -1) window.myBooks.push(id);
-      }
-      if (typeof window.show === 'function') window.show();
-      if (typeof window.renderLive === 'function') window.renderLive();
-      alert('تم الخصم من محفظتك والفتح التلقائي تم ✅');
-      return true;
-    } catch (e) {
-      if (e && e.message === 'LOW_BAL') {
-        alert('رصيدك مش كافي للشراء. دوس "تحويل 010" واشحن محفظتك الأول.');
-        return false;
-      }
-      alert('حصلت مشكلة في الخصم: ' + (e && e.message ? e.message : e));
-      return false;
-    }
-  }
-
-  // لو السلة بتنده على شراء من المحفظة، نضمن إنها تخصم من الرصيد وتفتح فوراً
-  window.yaDirectWalletBuy = directWalletBuy;
-
-  // استبدال buyBook القديم عشان ما يطلبش تحويل 010 لو الرصيد كافي
-  var origBuyBook = window.buyBook;
-  window.buyBook = async function (b) {
-    if (!b) return;
-    var price = Number(b.price || 0);
-    if (price <= 0) {
-      return directWalletBuy(Object.assign({}, b, { price: 0 }));
-    }
-    var bal = getWalletBalance();
-    if (bal >= price) {
-      return directWalletBuy(b);
-    }
-    alert('رصيدك (' + bal + ' جنيه) أقل من سعر "' + (b.t || 'الكورس') + '" (' + price + ' جنيه). دوس "تحويل 010" لشحن المحفظة.');
-  };
-})();
-</script>
-</body></html>
+var s=await db.collection('c
